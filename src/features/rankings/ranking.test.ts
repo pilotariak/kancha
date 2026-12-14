@@ -193,27 +193,32 @@ describe("lineupLicence", () => {
 
 describe("buildTeamRecords", () => {
   it("counts wins and losses on either side of an individual match", () => {
-    const records = buildTeamRecords([ranked("t1", "066629"), ranked("t2", "107759")], [
-      match(["066629"], ["107759"], WIN_A),
-      match(["107759"], ["066629"], WIN_A),
-      match(["107759"], ["066629"], WIN_B),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "066629"), ranked("t2", "107759")],
+      [
+        match(["066629"], ["107759"], WIN_A),
+        match(["107759"], ["066629"], WIN_A),
+        match(["107759"], ["066629"], WIN_B),
+      ],
+    );
     expect(records.get("t1")).toEqual({ wins: 2, losses: 1, form: ["W", "L", "W"] });
     expect(records.get("t2")).toEqual({ wins: 1, losses: 2, form: ["L", "W", "L"] });
   });
 
   it("reads the licence before the second code Frontis adds to a lineup number", () => {
-    const records = buildTeamRecords([ranked("t1", "097866")], [
-      match(["097866 - 01-641-015"], ["066629"], WIN_A),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "097866")],
+      [match(["097866 - 01-641-015"], ["066629"], WIN_A)],
+    );
     expect(records.get("t1")).toEqual({ wins: 1, losses: 0, form: ["W"] });
   });
 
   it("tells namesakes apart by licence, whatever the names say", () => {
     // Both lineups are named "PUCHEUX Theo (D)": only the licences differ.
-    const records = buildTeamRecords([ranked("theo", "066629"), ranked("other", "112233")], [
-      match(["066629"], ["112233"], WIN_A),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("theo", "066629"), ranked("other", "112233")],
+      [match(["066629"], ["112233"], WIN_A)],
+    );
     expect(records.get("theo")).toEqual({ wins: 1, losses: 0, form: ["W"] });
     expect(records.get("other")).toEqual({ wins: 0, losses: 1, form: ["L"] });
   });
@@ -259,10 +264,13 @@ describe("buildTeamRecords", () => {
   });
 
   it("matches no team on a side without licences", () => {
-    const records = buildTeamRecords([ranked("t1", "066629")], [
-      match([], ["066629"], WIN_A),
-      { ...match([], [], WIN_A), clubALineup: undefined, clubBLineup: undefined },
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "066629")],
+      [
+        match([], ["066629"], WIN_A),
+        { ...match([], [], WIN_A), clubALineup: undefined, clubBLineup: undefined },
+      ],
+    );
     expect(records.get("t1")).toEqual({ wins: 0, losses: 1, form: ["L"] });
   });
 
@@ -272,17 +280,18 @@ describe("buildTeamRecords", () => {
     ["a score that is not sets", "Forfait"],
     ["even sets", "15/08 08/15"],
   ])("leaves out a match with %s", (_label, scores) => {
-    const records = buildTeamRecords([ranked("t1", "066629")], [
-      match(["066629"], ["107759"], scores),
-      match(["066629"], ["107759"], WIN_A),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "066629")],
+      [match(["066629"], ["107759"], scores), match(["066629"], ["107759"], WIN_A)],
+    );
     expect(records.get("t1")).toEqual({ wins: 1, losses: 0, form: ["W"] });
   });
 
   it("gives a team without results 0-0 and no form", () => {
-    const records = buildTeamRecords([ranked("t1", "066629"), ranked("t2", "107759")], [
-      match(["066629"], ["999999"], WIN_A),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "066629"), ranked("t2", "107759")],
+      [match(["066629"], ["999999"], WIN_A)],
+    );
     expect(records.get("t2")).toEqual({ wins: 0, losses: 0, form: [] });
     expect(buildTeamRecords([ranked("t1", "066629")], []).get("t1")).toEqual({
       wins: 0,
@@ -294,14 +303,17 @@ describe("buildTeamRecords", () => {
   it("keeps the last five results, oldest first, ordered by date", () => {
     const t1 = ["066629"];
     const other = ["107759"];
-    const records = buildTeamRecords([ranked("t1", "066629")], [
-      match(t1, other, WIN_A, { dateMatch: "04/02/2026", phase: "Q 1" }),
-      match(t1, other, WIN_B, { dateMatch: "17/01/2026", phase: "P 2" }),
-      match(t1, other, WIN_A, { dateMatch: "31/01/2026", phase: "P 9" }),
-      match(t1, other, WIN_B, { dateMatch: "24/01/2026", phase: "P 5" }),
-      match(t1, other, WIN_B, { dateMatch: "28/02/2026", phase: "D 1" }),
-      match(t1, other, WIN_A, { dateMatch: "03/02/2026", phase: "P 20" }),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "066629")],
+      [
+        match(t1, other, WIN_A, { dateMatch: "04/02/2026", phase: "Q 1" }),
+        match(t1, other, WIN_B, { dateMatch: "17/01/2026", phase: "P 2" }),
+        match(t1, other, WIN_A, { dateMatch: "31/01/2026", phase: "P 9" }),
+        match(t1, other, WIN_B, { dateMatch: "24/01/2026", phase: "P 5" }),
+        match(t1, other, WIN_B, { dateMatch: "28/02/2026", phase: "D 1" }),
+        match(t1, other, WIN_A, { dateMatch: "03/02/2026", phase: "P 20" }),
+      ],
+    );
     // 17/01 L, then 24/01 L, 31/01 W, 03/02 W, 04/02 W, 28/02 L: the first drops out.
     expect(records.get("t1")).toEqual({ wins: 3, losses: 3, form: ["L", "W", "W", "W", "L"] });
   });
@@ -309,12 +321,15 @@ describe("buildTeamRecords", () => {
   it("orders matches of the same day by round, then puts unreadable dates last", () => {
     const t1 = ["096222"];
     const other = ["066629"];
-    const records = buildTeamRecords([ranked("t1", "096222")], [
-      match(t1, other, WIN_B, { dateMatch: undefined, phase: "P 1" }),
-      match(t1, other, WIN_B, { dateMatch: "28/02/2026", phase: "F 1" }),
-      match(t1, other, WIN_A, { dateMatch: "28/02/2026", phase: "D 2" }),
-      match(t1, other, WIN_A, { dateMatch: "a later date", phase: "P 2" }),
-    ]);
+    const records = buildTeamRecords(
+      [ranked("t1", "096222")],
+      [
+        match(t1, other, WIN_B, { dateMatch: undefined, phase: "P 1" }),
+        match(t1, other, WIN_B, { dateMatch: "28/02/2026", phase: "F 1" }),
+        match(t1, other, WIN_A, { dateMatch: "28/02/2026", phase: "D 2" }),
+        match(t1, other, WIN_A, { dateMatch: "a later date", phase: "P 2" }),
+      ],
+    );
     // D 2 is won before the final is lost on the same day; the undated matches come after.
     expect(records.get("t1")?.form).toEqual(["W", "L", "L", "W"]);
   });

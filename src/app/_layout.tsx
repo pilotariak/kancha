@@ -27,18 +27,19 @@ void SplashScreen.preventAutoHideAsync();
 // Native builds embed the scoreboard faces (the expo-font plugin in app.config.js). On web, the
 // static render puts their @font-face rules and preload links in each page's head; nothing waits
 // for them, and the system font shows the digits until they swap in.
-const WEB_FONTS: Record<string, FontSource> = Platform.OS === "web"
-  ? {
-    [ScoreFont.bold]: {
-      uri: require("../../assets/fonts/BarlowCondensed-Bold.ttf"),
-      display: FontDisplay.SWAP,
-    },
-    [ScoreFont.black]: {
-      uri: require("../../assets/fonts/BarlowCondensed-Black.ttf"),
-      display: FontDisplay.SWAP,
-    },
-  }
-  : {};
+const WEB_FONTS: Record<string, FontSource> =
+  Platform.OS === "web"
+    ? {
+        [ScoreFont.bold]: {
+          uri: require("../../assets/fonts/BarlowCondensed-Bold.ttf"),
+          display: FontDisplay.SWAP,
+        },
+        [ScoreFont.black]: {
+          uri: require("../../assets/fonts/BarlowCondensed-Black.ttf"),
+          display: FontDisplay.SWAP,
+        },
+      }
+    : {};
 
 // Frontis data changes a few times a day: keep it fresh for 5 minutes, so that
 // focusing the browser tab or remounting a screen does not refetch it.

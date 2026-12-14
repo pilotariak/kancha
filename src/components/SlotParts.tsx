@@ -37,18 +37,25 @@ export function backOrHome() {
   else router.replace("/");
 }
 
-export function SlotPage(
-  { title, eyebrow, subtitle, backLabel, onBack, loading, children, testID }: {
-    title: string;
-    eyebrow?: string;
-    subtitle?: string;
-    backLabel?: string;
-    onBack?: () => void;
-    loading?: boolean;
-    children: ReactNode;
-    testID?: string;
-  },
-) {
+export function SlotPage({
+  title,
+  eyebrow,
+  subtitle,
+  backLabel,
+  onBack,
+  loading,
+  children,
+  testID,
+}: {
+  title: string;
+  eyebrow?: string;
+  subtitle?: string;
+  backLabel?: string;
+  onBack?: () => void;
+  loading?: boolean;
+  children: ReactNode;
+  testID?: string;
+}) {
   const styles = useThemedStyles(makeStyles);
   const column = useTextColumn();
   return (
@@ -81,7 +88,11 @@ export function SlotCardBox({ children, style }: { children: ReactNode; style?: 
 
 export function SectionTitle({ children }: { children: string }) {
   const styles = useThemedStyles(makeStyles);
-  return <Text style={styles.sectionTitle} accessibilityRole="header">{children}</Text>;
+  return (
+    <Text style={styles.sectionTitle} accessibilityRole="header">
+      {children}
+    </Text>
+  );
 }
 
 export function Paragraph({ children, strong }: { children: ReactNode; strong?: boolean }) {
@@ -105,18 +116,25 @@ export type ButtonTone = "primary" | "secondary";
  * A full-width button: `primary` is the screen's red action, `secondary` a white one. Never
  * disabled while busy: a press then does nothing, and focus stays on the button.
  */
-export function SlotButton(
-  { label, onPress, tone = "secondary", icon, busy, disabled, testID, hint }: {
-    label: string;
-    onPress: () => void;
-    tone?: ButtonTone;
-    icon?: ReactNode;
-    busy?: boolean;
-    disabled?: boolean;
-    testID?: string;
-    hint?: string;
-  },
-) {
+export function SlotButton({
+  label,
+  onPress,
+  tone = "secondary",
+  icon,
+  busy,
+  disabled,
+  testID,
+  hint,
+}: {
+  label: string;
+  onPress: () => void;
+  tone?: ButtonTone;
+  icon?: ReactNode;
+  busy?: boolean;
+  disabled?: boolean;
+  testID?: string;
+  hint?: string;
+}) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const primary = tone === "primary";
@@ -139,9 +157,11 @@ export function SlotButton(
           disabled ? styles.buttonDisabled : null,
         ]}
       >
-        {busy
-          ? <ActivityIndicator color={primary ? colors.onRedStrong : colors.red} size="small" />
-          : icon}
+        {busy ? (
+          <ActivityIndicator color={primary ? colors.onRedStrong : colors.red} size="small" />
+        ) : (
+          icon
+        )}
         <Text
           style={[
             styles.buttonText,
@@ -157,14 +177,17 @@ export function SlotButton(
 }
 
 /** A failed pik call: a title, pik's message, and a retry when there is one. */
-export function SlotErrorBox(
-  { title, error, onRetry, retrying }: {
-    title: string;
-    error: unknown;
-    onRetry?: () => void;
-    retrying?: boolean;
-  },
-) {
+export function SlotErrorBox({
+  title,
+  error,
+  onRetry,
+  retrying,
+}: {
+  title: string;
+  error: unknown;
+  onRetry?: () => void;
+  retrying?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -183,9 +206,11 @@ export function SlotErrorBox(
           aria-busy={retrying}
         >
           <View style={styles.retryButton}>
-            {retrying
-              ? <ActivityIndicator color={colors.red} size="small" />
-              : <RotateCcw color={colors.red} size={14} />}
+            {retrying ? (
+              <ActivityIndicator color={colors.red} size="small" />
+            ) : (
+              <RotateCcw color={colors.red} size={14} />
+            )}
             <Text style={styles.retryLabel}>{t("error.retry")}</Text>
           </View>
         </PressableScale>
@@ -195,20 +220,20 @@ export function SlotErrorBox(
 }
 
 /** A notice on cream: why something cannot be done, or what happens next. */
-export function SlotNotice(
-  { title, children, tone = "neutral", testID }: {
-    title?: string;
-    children: ReactNode;
-    tone?: "neutral" | "success";
-    testID?: string;
-  },
-) {
+export function SlotNotice({
+  title,
+  children,
+  tone = "neutral",
+  testID,
+}: {
+  title?: string;
+  children: ReactNode;
+  tone?: "neutral" | "success";
+  testID?: string;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <View
-      style={[styles.notice, tone === "success" ? styles.noticeSuccess : null]}
-      testID={testID}
-    >
+    <View style={[styles.notice, tone === "success" ? styles.noticeSuccess : null]} testID={testID}>
       {title && <Text style={styles.noticeTitle}>{title}</Text>}
       <Text style={styles.noticeText}>{children}</Text>
     </View>
@@ -223,9 +248,15 @@ export type ShareOutcome = "shared" | "copied" | "failed";
  * iOS only. On the web, a browser without the share sheet copies `copy` instead (the whole text
  * by default). Closing the share sheet is not an error.
  */
-export async function shareMessage(
-  { message, url, copy }: { message?: string; url?: string; copy?: string },
-): Promise<ShareOutcome> {
+export async function shareMessage({
+  message,
+  url,
+  copy,
+}: {
+  message?: string;
+  url?: string;
+  copy?: string;
+}): Promise<ShareOutcome> {
   const text = messageText({ text: message ?? "", url });
   try {
     if (Platform.OS === "ios") {
@@ -246,18 +277,23 @@ export async function shareMessage(
  * Share and Copy for a link, through `shareMessage`. On the web, a browser without the share
  * sheet copies the link.
  */
-export function LinkActions(
-  { url, shareLabel, copyLabel, testID, message, secret }: {
-    url: string;
-    shareLabel: string;
-    copyLabel: string;
-    testID?: string;
-    /** Text before the link in the shared message. */
-    message?: string;
-    /** A link with a token in its fragment: the screen shows it without the token. */
-    secret?: boolean;
-  },
-) {
+export function LinkActions({
+  url,
+  shareLabel,
+  copyLabel,
+  testID,
+  message,
+  secret,
+}: {
+  url: string;
+  shareLabel: string;
+  copyLabel: string;
+  testID?: string;
+  /** Text before the link in the shared message. */
+  message?: string;
+  /** A link with a token in its fragment: the screen shows it without the token. */
+  secret?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);

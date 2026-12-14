@@ -55,14 +55,17 @@ const openSession = (slotId: string, date: string) =>
 
 // ── States ────────────────────────────────────────────────────────────────────
 
-function ErrorBox(
-  { title, error, onRetry, retrying }: {
-    title: string;
-    error: unknown;
-    onRetry: () => void;
-    retrying: boolean;
-  },
-) {
+function ErrorBox({
+  title,
+  error,
+  onRetry,
+  retrying,
+}: {
+  title: string;
+  error: unknown;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -80,9 +83,11 @@ function ErrorBox(
         aria-busy={retrying}
         aria-disabled={retrying}
       >
-        {retrying
-          ? <ActivityIndicator color={colors.red} size="small" />
-          : <RotateCcw color={colors.red} size={14} />}
+        {retrying ? (
+          <ActivityIndicator color={colors.red} size="small" />
+        ) : (
+          <RotateCcw color={colors.red} size={14} />
+        )}
         <Text style={styles.retryLabel}>{t("error.retry")}</Text>
       </Pressable>
     </View>
@@ -111,25 +116,27 @@ function SlotCardView({ slot, names }: { slot: SlotCard; names: DateNames }) {
     weekdayName(slot.schedule.weekday as IsoWeekday, names.weekdays),
     locale,
   );
-  const interval = slot.schedule.interval_weeks === 2
-    ? t("slot.interval.fortnightly")
-    : t("slot.interval.weekly");
+  const interval =
+    slot.schedule.interval_weeks === 2 ? t("slot.interval.fortnightly") : t("slot.interval.weekly");
   const state = next ? sessionStateLabel(next) : null;
   const answer = next ? myAnswerLabel(next.my_answer) : null;
 
   return (
     <View style={styles.slotCard} testID={`slot-card-${slot.id}`}>
       <View style={styles.slotTitleRow}>
-        <Text style={styles.slotName} numberOfLines={2}>{slot.name}</Text>
+        <Text style={styles.slotName} numberOfLines={2}>
+          {slot.name}
+        </Text>
         {state && <StatusPill label={t(state.key, state.params)} tone={state.tone} />}
       </View>
 
       <View style={styles.configRow}>
         <CalendarClock color={colors.red} size={15} />
         <Text style={styles.configInfo}>
-          {`${weekday} · ${
-            timeRange(slot.schedule.time_from, slot.schedule.time_to)
-          } · ${interval}`}
+          {`${weekday} · ${timeRange(
+            slot.schedule.time_from,
+            slot.schedule.time_to,
+          )} · ${interval}`}
         </Text>
       </View>
       <View style={styles.configRow}>
@@ -141,42 +148,44 @@ function SlotCardView({ slot, names }: { slot: SlotCard; names: DateNames }) {
 
       <View style={styles.divider} />
 
-      {next && nextDate && answer
-        ? (
-          <PressableScale
-            onPress={() => openSession(slot.id, next.date)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("slot.open_session")}, ${
-              capitalize(formatDay(t, names, nextDate), locale)
-            }`}
-            testID={`slot-card-${slot.id}-session`}
-          >
-            <View style={styles.nextBlock}>
-              <View style={styles.nextRow}>
-                <View style={styles.nextText}>
-                  <Text style={styles.nextLabel}>{t("slot.next_session")}</Text>
-                  <Text style={[styles.nextDate, next.cancelled ? styles.struck : null]}>
-                    {`${
-                      capitalize(formatDay(t, names, nextDate), locale)
-                    } · ${slot.schedule.time_from}`}
-                  </Text>
-                </View>
-                <View style={styles.okCount}>
-                  <Users color={colors.green} size={15} />
-                  <Text style={styles.okCountText}>
-                    {t("slot.ok_of_min", { ok: next.counts.ok, min: next.min_players })}
-                  </Text>
-                </View>
-                <ChevronRight color={colors.muted} size={16} />
+      {next && nextDate && answer ? (
+        <PressableScale
+          onPress={() => openSession(slot.id, next.date)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("slot.open_session")}, ${capitalize(
+            formatDay(t, names, nextDate),
+            locale,
+          )}`}
+          testID={`slot-card-${slot.id}-session`}
+        >
+          <View style={styles.nextBlock}>
+            <View style={styles.nextRow}>
+              <View style={styles.nextText}>
+                <Text style={styles.nextLabel}>{t("slot.next_session")}</Text>
+                <Text style={[styles.nextDate, next.cancelled ? styles.struck : null]}>
+                  {`${capitalize(
+                    formatDay(t, names, nextDate),
+                    locale,
+                  )} · ${slot.schedule.time_from}`}
+                </Text>
               </View>
-              <View style={styles.answerRow}>
-                <Text style={styles.answerLabel}>{t("slot.my_answer.label")}</Text>
-                <StatusPill label={t(answer.key)} tone={answer.tone} size="small" />
+              <View style={styles.okCount}>
+                <Users color={colors.green} size={15} />
+                <Text style={styles.okCountText}>
+                  {t("slot.ok_of_min", { ok: next.counts.ok, min: next.min_players })}
+                </Text>
               </View>
+              <ChevronRight color={colors.muted} size={16} />
             </View>
-          </PressableScale>
-        )
-        : <Text style={styles.seasonOver}>{t("slot.season_over")}</Text>}
+            <View style={styles.answerRow}>
+              <Text style={styles.answerLabel}>{t("slot.my_answer.label")}</Text>
+              <StatusPill label={t(answer.key)} tone={answer.tone} size="small" />
+            </View>
+          </View>
+        </PressableScale>
+      ) : (
+        <Text style={styles.seasonOver}>{t("slot.season_over")}</Text>
+      )}
 
       <View style={styles.divider} />
       <PressableScale
@@ -227,11 +236,11 @@ export default function SlotScreen() {
 
   const subtitle = mySlots.data
     ? [
-      t("slot.slots_count", { count: slots.length }),
-      ...(sessions.data && slots.length > 0
-        ? [t("slot.sessions_count", { count: sessionCount })]
-        : []),
-    ].join(" · ")
+        t("slot.slots_count", { count: slots.length }),
+        ...(sessions.data && slots.length > 0
+          ? [t("slot.sessions_count", { count: sessionCount })]
+          : []),
+      ].join(" · ")
     : undefined;
 
   const sessionsStatus = () => {
@@ -306,27 +315,22 @@ export default function SlotScreen() {
               </View>
 
               {/* ── The player's slots ── */}
-              {mySlots.isError
-                ? (
-                  <ErrorBox
-                    title={t("slot.load_error")}
-                    error={mySlots.error}
-                    onRetry={() => void mySlots.refetch()}
-                    retrying={mySlots.isRefetching}
-                  />
-                )
-                : !mySlots.data
-                ? (
-                  <View style={styles.centered} testID="slot-loading">
-                    <ActivityIndicator
-                      color={colors.red}
-                      accessibilityLabel={t("slot.loading")}
-                    />
-                  </View>
-                )
-                : slots.length === 0
-                ? <EmptyBox text={t("slot.empty")} testID="slot-empty" />
-                : slots.map((slot) => <SlotCardView key={slot.id} slot={slot} names={names} />)}
+              {mySlots.isError ? (
+                <ErrorBox
+                  title={t("slot.load_error")}
+                  error={mySlots.error}
+                  onRetry={() => void mySlots.refetch()}
+                  retrying={mySlots.isRefetching}
+                />
+              ) : !mySlots.data ? (
+                <View style={styles.centered} testID="slot-loading">
+                  <ActivityIndicator color={colors.red} accessibilityLabel={t("slot.loading")} />
+                </View>
+              ) : slots.length === 0 ? (
+                <EmptyBox text={t("slot.empty")} testID="slot-empty" />
+              ) : (
+                slots.map((slot) => <SlotCardView key={slot.id} slot={slot} names={names} />)
+              )}
 
               {/* ── Upcoming sessions, by month ── */}
               {slots.length > 0 && (
@@ -363,9 +367,10 @@ export default function SlotScreen() {
             <PressableScale
               onPress={() => openSession(item.slotId, session.date)}
               accessibilityRole="button"
-              accessibilityLabel={`${t("slot.open_session")}, ${
-                capitalize(formatDay(t, names, item.date), locale)
-              }${severalSlots ? `, ${item.slotName}` : ""}`}
+              accessibilityLabel={`${t("slot.open_session")}, ${capitalize(
+                formatDay(t, names, item.date),
+                locale,
+              )}${severalSlots ? `, ${item.slotName}` : ""}`}
               style={[styles.sessionRow, isNext ? styles.sessionRowNext : null]}
               testID={`session-row-${item.key}`}
             >
@@ -400,15 +405,15 @@ export default function SlotScreen() {
               </View>
 
               {/* Counters, or the cancellation */}
-              {cancelled
-                ? <StatusPill label={t("slot.state.cancelled")} tone="soft" size="small" />
-                : (
-                  <View style={styles.counters}>
-                    <Counter color={colors.green} value={session.counts.ok} />
-                    <Counter color={colors.red} value={session.counts.ko} />
-                    <Counter color={colors.amber} value={session.counts.dispo} />
-                  </View>
-                )}
+              {cancelled ? (
+                <StatusPill label={t("slot.state.cancelled")} tone="soft" size="small" />
+              ) : (
+                <View style={styles.counters}>
+                  <Counter color={colors.green} value={session.counts.ok} />
+                  <Counter color={colors.red} value={session.counts.ko} />
+                  <Counter color={colors.amber} value={session.counts.dispo} />
+                </View>
+              )}
             </PressableScale>
           );
         }}

@@ -34,14 +34,12 @@ function translate(lng: keyof typeof LOCALES): Translate {
 const DATE = { year: 2026, month: 11, day: 25 };
 
 describe("slot dates in each language", () => {
-  it.each(
-    [
-      ["en", "Wed 25 Nov", "Wednesday 25 November 2026", "November 2026"],
-      ["fr", "mer. 25 nov.", "mercredi 25 novembre 2026", "novembre 2026"],
-      ["es", "mié, 25 nov", "miércoles, 25 de noviembre de 2026", "noviembre de 2026"],
-      ["eu", "aza. 25, az.", "2026(e)ko azaroaren 25(a), asteazkena", "2026(e)ko azaroa"],
-    ] as const,
-  )("writes %s dates from its own names", (lng, day, long, monthYear) => {
+  it.each([
+    ["en", "Wed 25 Nov", "Wednesday 25 November 2026", "November 2026"],
+    ["fr", "mer. 25 nov.", "mercredi 25 novembre 2026", "novembre 2026"],
+    ["es", "mié, 25 nov", "miércoles, 25 de noviembre de 2026", "noviembre de 2026"],
+    ["eu", "aza. 25, az.", "2026(e)ko azaroaren 25(a), asteazkena", "2026(e)ko azaroa"],
+  ] as const)("writes %s dates from its own names", (lng, day, long, monthYear) => {
     const t = translate(lng);
     const names = dateNames(t);
     expect(formatDay(t, names, DATE)).toBe(day);
@@ -117,9 +115,7 @@ describe("formatDeadline", () => {
     const t = translate("fr");
     const names = dateNames(t);
     // Tuesday 24 November at 20:00 in Paris, 19:00 UTC.
-    expect(formatDeadline(t, names, "2026-11-24T19:00:00Z", SESSION, "screen")).toBe(
-      "mardi 20:00",
-    );
+    expect(formatDeadline(t, names, "2026-11-24T19:00:00Z", SESSION, "screen")).toBe("mardi 20:00");
     // Wednesday 25 November at 20:00 in Paris.
     expect(formatDeadline(t, names, "2026-11-25T19:00:00Z", SESSION, "message")).toBe(
       "mercredi 20h",
@@ -133,13 +129,11 @@ describe("formatDeadline", () => {
     );
   });
 
-  it.each(
-    [
-      ["en", "Wednesday 20:00"],
-      ["es", "miércoles 20:00"],
-      ["eu", "asteazkena 20:00"],
-    ] as const,
-  )("writes it in %s", (lng, expected) => {
+  it.each([
+    ["en", "Wednesday 20:00"],
+    ["es", "miércoles 20:00"],
+    ["eu", "asteazkena 20:00"],
+  ] as const)("writes it in %s", (lng, expected) => {
     const t = translate(lng);
     expect(formatDeadline(t, dateNames(t), "2026-11-25T19:00:00Z", SESSION, "message")).toBe(
       expected,

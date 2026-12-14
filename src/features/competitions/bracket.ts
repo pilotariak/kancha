@@ -40,9 +40,8 @@ export const MIN_COLUMN_WIDTH = 220;
  */
 export function knockoutColumnWidth(frameWidth: number, rounds: number): number {
   if (frameWidth <= 0) return CARD_WIDTH;
-  const room = rounds > 1
-    ? frameWidth - GUTTER - CONNECTOR_WIDTH - KNOCKOUT_PEEK
-    : frameWidth - 2 * GUTTER;
+  const room =
+    rounds > 1 ? frameWidth - GUTTER - CONNECTOR_WIDTH - KNOCKOUT_PEEK : frameWidth - 2 * GUTTER;
   return Math.max(MIN_COLUMN_WIDTH, Math.min(CARD_WIDTH, room));
 }
 

@@ -24,9 +24,14 @@ describe("parseIsoDate", () => {
   });
 
   it("rejects other forms and days that do not exist", () => {
-    for (
-      const text of ["2026-11-5", "25/11/2026", "2026-02-29", "2026-13-01", "", "2026-11-25T00:00"]
-    ) {
+    for (const text of [
+      "2026-11-5",
+      "25/11/2026",
+      "2026-02-29",
+      "2026-13-01",
+      "",
+      "2026-11-25T00:00",
+    ]) {
       expect(parseIsoDate(text)).toBeNull();
     }
   });
@@ -46,17 +51,15 @@ describe("parseDateInput", () => {
   });
 
   it("rejects text that is not a calendar date", () => {
-    for (
-      const text of [
-        "",
-        "septembre 2026",
-        "31/02/2026",
-        "1/9/26",
-        "2026/9",
-        "09/2026/01",
-        "1/9/2026/1",
-      ]
-    ) {
+    for (const text of [
+      "",
+      "septembre 2026",
+      "31/02/2026",
+      "1/9/26",
+      "2026/9",
+      "09/2026/01",
+      "1/9/2026/1",
+    ]) {
       expect(parseDateInput(text)).toBeNull();
     }
   });
@@ -187,16 +190,14 @@ describe("parisTime", () => {
 
   // pik's deadline tests (src/domain/calendar/deadline.rs): 20:00 in Paris on each side of the
   // 2027 clock changes, Sunday 28 March and Sunday 31 October at 01:00 UTC.
-  it.each(
-    [
-      ["2027-03-21T19:00:00Z", 21],
-      ["2027-03-28T18:00:00Z", 28],
-      ["2027-10-24T18:00:00Z", 24],
-      ["2027-10-31T19:00:00Z", 31],
-      ["2027-03-27T19:00:00Z", 27],
-      ["2027-10-30T18:00:00Z", 30],
-    ] as const,
-  )("reads %s as 20:00 in Paris", (instant, day) => {
+  it.each([
+    ["2027-03-21T19:00:00Z", 21],
+    ["2027-03-28T18:00:00Z", 28],
+    ["2027-10-24T18:00:00Z", 24],
+    ["2027-10-31T19:00:00Z", 31],
+    ["2027-03-27T19:00:00Z", 27],
+    ["2027-10-30T18:00:00Z", 30],
+  ] as const)("reads %s as 20:00 in Paris", (instant, day) => {
     expect(at(instant)).toMatchObject({ date: { day }, hour: 20, minute: 0 });
   });
 

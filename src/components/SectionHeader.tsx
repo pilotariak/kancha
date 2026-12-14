@@ -10,16 +10,14 @@ interface SectionHeaderProps {
   subtitle?: string;
 }
 
-export function SectionHeader({
-  eyebrow,
-  title,
-  subtitle,
-}: SectionHeaderProps) {
+export function SectionHeader({ eyebrow, title, subtitle }: SectionHeaderProps) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.eyebrow}>{eyebrow}</Text>
-      <Text style={styles.title} accessibilityRole="header">{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
     </View>
   );

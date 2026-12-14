@@ -40,15 +40,13 @@ describe("webLayoutFor", () => {
     expect(webLayoutFor(880)).toMatchObject({ rail: true, columns: 2, contentWidth: 752 });
   });
 
-  it.each(
-    [
-      [390, false, 1],
-      [768, false, 2],
-      [1024, true, 2],
-      [1280, true, 3],
-      [1920, true, 4],
-    ] as const,
-  )("lays %ipx out with rail %s and %i columns", (width, rail, columns) => {
+  it.each([
+    [390, false, 1],
+    [768, false, 2],
+    [1024, true, 2],
+    [1280, true, 3],
+    [1920, true, 4],
+  ] as const)("lays %ipx out with rail %s and %i columns", (width, rail, columns) => {
     expect(webLayoutFor(width)).toMatchObject({ rail, columns });
   });
 

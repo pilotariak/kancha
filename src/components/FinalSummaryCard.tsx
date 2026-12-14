@@ -37,7 +37,8 @@ function WinnerLink({ player }: { player: SummaryPlayer & { licence: string } })
         router.push({
           pathname: "/(tabs)/competitions/player",
           params: { licence: player.licence },
-        })}
+        })
+      }
       hitSlop={4}
       accessibilityRole="button"
       accessibilityLabel={player.name}
@@ -75,9 +76,13 @@ function TeamLines({ team, prefix }: { team: SummaryTeam; prefix?: (name: string
  * push the content under it off the first screen (the bracket view on a phone). That line is a
  * button, which opens the whole card; the card's head is then the button that folds it again.
  */
-export function FinalSummaryCard(
-  { summary, collapsible = false }: { summary: FinalSummary; collapsible?: boolean },
-) {
+export function FinalSummaryCard({
+  summary,
+  collapsible = false,
+}: {
+  summary: FinalSummary;
+  collapsible?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -93,56 +98,58 @@ export function FinalSummaryCard(
       <Trophy color={colors.amber} size={18} />
     </View>
   );
-  const head = collapsible
-    ? (
-      <Pressable
-        onPress={() => setExpanded((open) => !open)}
-        accessibilityRole="button"
-        accessibilityLabel={folded ? winnersLineLabel(summary, t) : t("final_summary.title")}
-        // accessibilityState is dropped on web: aria-expanded carries the state everywhere.
-        aria-expanded={expanded}
-        style={(state: InteractionState) => [
-          styles.head,
-          styles.headButton,
-          folded && styles.headFolded,
-          (state.pressed || state.hovered) && styles.headActive,
-          showsFocusRing(state) && interaction.focusRing,
-        ]}
-        testID="final-summary-toggle"
-      >
-        {trophy}
-        {folded
-          ? (
-            <>
-              <Text style={styles.title} numberOfLines={1} testID="final-summary-line-winners">
-                {winners.name}
-              </Text>
-              <Text style={styles.lineScore} testID="final-summary-line-score">
-                {scoreText(summary.sets)}
-              </Text>
-            </>
-          )
-          : (
-            <>
-              <Text style={styles.title}>{t("final_summary.title")}</Text>
-              <StatusPill label={t("details.finished")} tone="dark" />
-            </>
-          )}
-        <View style={expanded && styles.chevronOpen}>
-          <ChevronDown color={colors.muted} size={18} />
-        </View>
-      </Pressable>
-    )
-    : (
-      <View style={styles.head}>
-        {trophy}
-        <Text style={styles.title} accessibilityRole="header">{t("final_summary.title")}</Text>
-        <StatusPill label={t("details.finished")} tone="dark" />
+  const head = collapsible ? (
+    <Pressable
+      onPress={() => setExpanded((open) => !open)}
+      accessibilityRole="button"
+      accessibilityLabel={folded ? winnersLineLabel(summary, t) : t("final_summary.title")}
+      // accessibilityState is dropped on web: aria-expanded carries the state everywhere.
+      aria-expanded={expanded}
+      style={(state: InteractionState) => [
+        styles.head,
+        styles.headButton,
+        folded && styles.headFolded,
+        (state.pressed || state.hovered) && styles.headActive,
+        showsFocusRing(state) && interaction.focusRing,
+      ]}
+      testID="final-summary-toggle"
+    >
+      {trophy}
+      {folded ? (
+        <>
+          <Text style={styles.title} numberOfLines={1} testID="final-summary-line-winners">
+            {winners.name}
+          </Text>
+          <Text style={styles.lineScore} testID="final-summary-line-score">
+            {scoreText(summary.sets)}
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.title}>{t("final_summary.title")}</Text>
+          <StatusPill label={t("details.finished")} tone="dark" />
+        </>
+      )}
+      <View style={expanded && styles.chevronOpen}>
+        <ChevronDown color={colors.muted} size={18} />
       </View>
-    );
+    </Pressable>
+  ) : (
+    <View style={styles.head}>
+      {trophy}
+      <Text style={styles.title} accessibilityRole="header">
+        {t("final_summary.title")}
+      </Text>
+      <StatusPill label={t("details.finished")} tone="dark" />
+    </View>
+  );
 
   if (folded) {
-    return <View style={[styles.card, styles.cardFolded]} testID="final-summary">{head}</View>;
+    return (
+      <View style={[styles.card, styles.cardFolded]} testID="final-summary">
+        {head}
+      </View>
+    );
   }
 
   return (
@@ -150,22 +157,22 @@ export function FinalSummaryCard(
       {head}
 
       <View style={styles.section}>
-        {winners.players.length > 0
-          ? (
-            <View style={styles.players}>
-              {winners.players.map((player) =>
-                player.licence
-                  ? (
-                    <WinnerLink
-                      key={player.licence}
-                      player={{ name: player.name, licence: player.licence }}
-                    />
-                  )
-                  : <Text key={player.name} style={styles.winnerName}>{player.name}</Text>
-              )}
-            </View>
-          )
-          : null}
+        {winners.players.length > 0 ? (
+          <View style={styles.players}>
+            {winners.players.map((player) =>
+              player.licence ? (
+                <WinnerLink
+                  key={player.licence}
+                  player={{ name: player.name, licence: player.licence }}
+                />
+              ) : (
+                <Text key={player.name} style={styles.winnerName}>
+                  {player.name}
+                </Text>
+              ),
+            )}
+          </View>
+        ) : null}
         <Text
           style={winners.players.length > 0 ? styles.club : styles.winnerName}
           testID="final-summary-club"
@@ -197,22 +204,22 @@ export function FinalSummaryCard(
         </View>
       </View>
 
-      {summary.semiFinalists.length > 0
-        ? (
-          <View
-            style={[styles.section, styles.sectionLine]}
-            accessible
-            accessibilityLabel={semiFinalistsLabel(summary, t)}
-            role="group"
-            testID="final-summary-semi-finalists"
-          >
-            <View style={styles.sectionInner} aria-hidden>
-              <Text style={styles.sectionLabel}>{t("final_summary.semi_finalists")}</Text>
-              {summary.semiFinalists.map((team, i) => <TeamLines key={i} team={team} />)}
-            </View>
+      {summary.semiFinalists.length > 0 ? (
+        <View
+          style={[styles.section, styles.sectionLine]}
+          accessible
+          accessibilityLabel={semiFinalistsLabel(summary, t)}
+          role="group"
+          testID="final-summary-semi-finalists"
+        >
+          <View style={styles.sectionInner} aria-hidden>
+            <Text style={styles.sectionLabel}>{t("final_summary.semi_finalists")}</Text>
+            {summary.semiFinalists.map((team, i) => (
+              <TeamLines key={i} team={team} />
+            ))}
           </View>
-        )
-        : null}
+        </View>
+      ) : null}
 
       <Text style={[styles.facts, styles.sectionLine]} testID="final-summary-facts">
         {factsText(summary, t, locale)}

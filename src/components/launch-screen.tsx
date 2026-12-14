@@ -66,9 +66,7 @@ export function LaunchScreen({ onFinish }: LaunchScreenProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.content}>
-        <Animated.View
-          style={{ opacity: iconOpacity, transform: [{ scale: iconScale }] }}
-        >
+        <Animated.View style={{ opacity: iconOpacity, transform: [{ scale: iconScale }] }}>
           {/* The cream mark of the native splash, the same image (assets/splash.svg). */}
           <Image
             source={require("../../assets/images/splash-icon.png")}
@@ -76,9 +74,7 @@ export function LaunchScreen({ onFinish }: LaunchScreenProps) {
           />
         </Animated.View>
 
-        <Animated.Text style={[styles.title, { opacity: titleOpacity }]}>
-          Kancha
-        </Animated.Text>
+        <Animated.Text style={[styles.title, { opacity: titleOpacity }]}>Kancha</Animated.Text>
 
         <Animated.Text style={[styles.subtitle, { opacity: subtitleOpacity }]}>
           Pilotariak

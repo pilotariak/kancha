@@ -10,10 +10,9 @@ const LOCALES = { en, fr, es, eu } as const;
 
 /** The value at a dotted key, as i18next reads it. */
 const lookup = (locale: object, key: string): unknown =>
-  key.split(".").reduce<unknown>(
-    (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-    locale,
-  );
+  key
+    .split(".")
+    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locale);
 
 describe("slotErrorMessage", () => {
   it("maps each problem type to its own message", () => {

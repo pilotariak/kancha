@@ -26,8 +26,7 @@ export interface LanguageNames {
  * language ("Euskara · Basque"), once only when both are the same ("English" in English).
  */
 export function languageNames(name: string, localized: string): LanguageNames {
-  const other = localized.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase()
-    ? null
-    : localized;
+  const other =
+    localized.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase() ? null : localized;
   return { name, localized: other, label: other ? `${name}, ${other}` : name };
 }

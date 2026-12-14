@@ -63,6 +63,9 @@ export function formatMatchDate(dateStr: string | undefined, locale: string): st
   if (!date) return raw;
   // Local midnight, so the calendar day never shifts with the time zone.
   const local = new Date(date.year, date.month - 1, date.day);
-  return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" })
-    .format(local);
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(local);
 }

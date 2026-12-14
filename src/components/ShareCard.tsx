@@ -32,7 +32,12 @@ type CardStyles = ReturnType<typeof makeStyles>;
 
 const LOGO_SIZE = 88;
 
-function TeamRow({ team, even, styles, unit }: {
+function TeamRow({
+  team,
+  even,
+  styles,
+  unit,
+}: {
   team: ShareCardTeam;
   /** Neither team won: no mark, and both teams in the same weight. */
   even: boolean;
@@ -53,7 +58,11 @@ function TeamRow({ team, even, styles, unit }: {
         >
           {team.name}
         </CardText>
-        {team.club ? <CardText style={styles.club} numberOfLines={2}>{team.club}</CardText> : null}
+        {team.club ? (
+          <CardText style={styles.club} numberOfLines={2}>
+            {team.club}
+          </CardText>
+        ) : null}
       </View>
       <View style={styles.points}>
         {team.points.map((points, i) => (
@@ -87,23 +96,27 @@ export function ShareCard({ data, width }: { data: ShareCardData; width: number 
           <KanchaLogo size={LOGO_SIZE * unit} variant="mark" />
           <CardText style={styles.wordmark}>Kancha</CardText>
         </View>
-        <CardText style={styles.eyebrow} numberOfLines={1}>{data.eyebrow}</CardText>
-        <CardText style={styles.title} numberOfLines={2}>{data.title}</CardText>
-        {data.subtitle
-          ? <CardText style={styles.subtitle} numberOfLines={1}>{data.subtitle}</CardText>
-          : null}
+        <CardText style={styles.eyebrow} numberOfLines={1}>
+          {data.eyebrow}
+        </CardText>
+        <CardText style={styles.title} numberOfLines={2}>
+          {data.title}
+        </CardText>
+        {data.subtitle ? (
+          <CardText style={styles.subtitle} numberOfLines={1}>
+            {data.subtitle}
+          </CardText>
+        ) : null}
       </View>
 
       <View style={styles.body}>
         <View style={styles.meta}>
-          {data.round
-            ? (
-              <View style={[styles.round, final && styles.roundFinal]}>
-                {final ? <Trophy color={c.amber} size={32 * unit} /> : null}
-                <CardText style={styles.roundLabel}>{data.round.label}</CardText>
-              </View>
-            )
-            : null}
+          {data.round ? (
+            <View style={[styles.round, final && styles.roundFinal]}>
+              {final ? <Trophy color={c.amber} size={32 * unit} /> : null}
+              <CardText style={styles.roundLabel}>{data.round.label}</CardText>
+            </View>
+          ) : null}
           {data.date ? <CardText style={styles.date}>{data.date}</CardText> : null}
         </View>
 
@@ -115,7 +128,9 @@ export function ShareCard({ data, width }: { data: ShareCardData; width: number 
 
         <View style={styles.spacer} />
         <CardText style={styles.linkLabel}>{data.linkLabel}</CardText>
-        <CardText style={styles.link} numberOfLines={2}>{displayLink(data.link)}</CardText>
+        <CardText style={styles.link} numberOfLines={2}>
+          {displayLink(data.link)}
+        </CardText>
       </View>
     </View>
   );
@@ -161,27 +176,25 @@ export function useShareCard(): { share: (data: ShareCardData) => void; card: Re
   // capture needs no scaling.
   const ratio = PixelRatio.get();
   const width = CARD_SIZE.width / ratio;
-  const card = data
-    ? (
-      <View
-        ref={viewRef}
-        collapsable={false}
-        onLayout={capture}
-        // Off screen rather than transparent: a transparent view captures as a blank image.
-        style={{
-          position: "absolute",
-          top: 0,
-          left: -10000,
-          width,
-          height: CARD_SIZE.height / ratio,
-          pointerEvents: "none",
-        }}
-        aria-hidden
-      >
-        <ShareCard data={data} width={width} />
-      </View>
-    )
-    : null;
+  const card = data ? (
+    <View
+      ref={viewRef}
+      collapsable={false}
+      onLayout={capture}
+      // Off screen rather than transparent: a transparent view captures as a blank image.
+      style={{
+        position: "absolute",
+        top: 0,
+        left: -10000,
+        width,
+        height: CARD_SIZE.height / ratio,
+        pointerEvents: "none",
+      }}
+      aria-hidden
+    >
+      <ShareCard data={data} width={width} />
+    </View>
+  ) : null;
 
   return { share, card };
 }
@@ -194,7 +207,7 @@ export function useShareCard(): { share: (data: ShareCardData) => void; card: Re
  */
 function makeStyles(unit: number) {
   const px = (n: number) => n * unit;
-  return ({
+  return {
     card: { width: px(1080), height: px(1350), backgroundColor: c.cream, overflow: "hidden" },
 
     // The red band: the brand, then the competition, the specialty and the category.
@@ -291,5 +304,5 @@ function makeStyles(unit: number) {
     spacer: { flex: 1, minHeight: px(32) },
     linkLabel: { color: c.muted, fontSize: px(30), fontWeight: "600", marginBottom: px(8) },
     link: { color: c.ink, fontSize: px(34), lineHeight: px(44), fontWeight: "700" },
-  }) satisfies Record<string, ViewStyle | TextStyle>;
+  } satisfies Record<string, ViewStyle | TextStyle>;
 }

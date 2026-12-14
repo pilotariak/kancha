@@ -51,9 +51,7 @@ const COURTS: Record<string, CourtKey> = {
 };
 
 const courtKeyOf = (court: string): CourtKey | undefined =>
-  COURTS[
-    court.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ")
-  ];
+  COURTS[court.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ")];
 
 /**
  * Splits a specialty name at its first " / ". Null when there is no " / " or the discipline is

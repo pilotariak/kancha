@@ -40,7 +40,11 @@ export function SeasonTile({
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
-      {eyebrow ? <Text style={styles.eyebrow} numberOfLines={3}>{eyebrow}</Text> : null}
+      {eyebrow ? (
+        <Text style={styles.eyebrow} numberOfLines={3}>
+          {eyebrow}
+        </Text>
+      ) : null}
       <Text
         style={variant === "season" ? styles.season : styles.name}
         numberOfLines={variant === "season" ? 1 : 3}

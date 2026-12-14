@@ -67,7 +67,10 @@ describe("splitRounds", () => {
   });
 
   it("keeps the rounds it is given", () => {
-    const rounds = [{ type: "F" as const, results: [1] }, { type: "P" as const, results: [2] }];
+    const rounds = [
+      { type: "F" as const, results: [1] },
+      { type: "P" as const, results: [2] },
+    ];
     const { knockout, groups } = splitRounds(rounds);
     expect(knockout[0]).toBe(rounds[0]);
     expect(groups[0]).toBe(rounds[1]);
@@ -156,9 +159,13 @@ describe("summarizePool", () => {
 
   it("counts a match without a readable date, but no day for it", () => {
     expect(
-      summarizePool([{ dateMatch: "06/09/2026" }, { dateMatch: undefined }, {
-        dateMatch: "à fixer",
-      }]),
+      summarizePool([
+        { dateMatch: "06/09/2026" },
+        { dateMatch: undefined },
+        {
+          dateMatch: "à fixer",
+        },
+      ]),
     ).toEqual({
       matches: 3,
       days: 1,

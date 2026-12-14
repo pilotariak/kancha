@@ -268,24 +268,8 @@
       "none": "Sin responder"
     },
     "date": {
-      "weekdays": [
-        "lunes",
-        "martes",
-        "miércoles",
-        "jueves",
-        "viernes",
-        "sábado",
-        "domingo"
-      ],
-      "weekdays_short": [
-        "lun",
-        "mar",
-        "mié",
-        "jue",
-        "vie",
-        "sáb",
-        "dom"
-      ],
+      "weekdays": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+      "weekdays_short": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
       "months": [
         "enero",
         "febrero",

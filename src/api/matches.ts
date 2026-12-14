@@ -75,15 +75,14 @@ export const RESULTS_PAGE_SIZE = 500;
 
 export const matchesApi = {
   list: (params?: ListResultsParams): Promise<Result[]> =>
-    graphqlRequest<{ results: Result[] }, ListResultsParams>(
-      LIST_RESULTS,
-      params,
-    ).then((d) => d.results),
+    graphqlRequest<{ results: Result[] }, ListResultsParams>(LIST_RESULTS, params).then(
+      (d) => d.results,
+    ),
 
   /** Every result that matches, a page of 500 at a time until a page comes back short. */
   listAll: async (params: Omit<ListResultsParams, "limit" | "offset">): Promise<Result[]> => {
     const all: Result[] = [];
-    for (let offset = 0;; offset += RESULTS_PAGE_SIZE) {
+    for (let offset = 0; ; offset += RESULTS_PAGE_SIZE) {
       const page = await matchesApi.list({ ...params, limit: RESULTS_PAGE_SIZE, offset });
       all.push(...page);
       if (page.length < RESULTS_PAGE_SIZE) return all;
@@ -91,7 +90,5 @@ export const matchesApi = {
   },
 
   get: (id: string): Promise<Result> =>
-    graphqlRequest<{ result: Result }, { id: string }>(GET_RESULT, { id }).then(
-      (d) => d.result,
-    ),
+    graphqlRequest<{ result: Result }, { id: string }>(GET_RESULT, { id }).then((d) => d.result),
 };

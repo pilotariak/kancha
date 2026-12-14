@@ -97,8 +97,9 @@ describe("dateTone", () => {
 describe("formatMatchDate", () => {
   // ICU versions differ in spaces and abbreviation dots, so compare with Intl itself.
   const short = (locale: string, date: Date) =>
-    new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" })
-      .format(date);
+    new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(
+      date,
+    );
 
   it.each(["en", "fr", "es", "eu"])("formats the calendar day in %s", (locale) => {
     expect(formatMatchDate("17/01/2026", locale)).toBe(short(locale, new Date(2026, 0, 17)));

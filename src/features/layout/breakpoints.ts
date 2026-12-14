@@ -18,10 +18,7 @@ export function gridWidth(columns: number): number {
 
 /** How many cards fit side by side in a content width, gutters included: one at least. */
 export function columnsFor(contentWidth: number): number {
-  return Math.max(
-    1,
-    Math.floor((contentWidth - 2 * GUTTER + GRID_GAP) / (CARD_WIDTH + GRID_GAP)),
-  );
+  return Math.max(1, Math.floor((contentWidth - 2 * GUTTER + GRID_GAP) / (CARD_WIDTH + GRID_GAP)));
 }
 
 /** The rail replaces the bottom tabs from this window width: two columns still fit beside it. */

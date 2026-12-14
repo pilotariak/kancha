@@ -2,12 +2,13 @@ import { matchProgress } from "./matchProgress";
 
 describe("matchProgress", () => {
   it("counts the matches with a score", () => {
-    expect(matchProgress([{ scores: "07/15 04/15" }, { scores: undefined }, { scores: "" }]))
-      .toEqual({
-        played: 1,
-        total: 3,
-        finished: false,
-      });
+    expect(
+      matchProgress([{ scores: "07/15 04/15" }, { scores: undefined }, { scores: "" }]),
+    ).toEqual({
+      played: 1,
+      total: 3,
+      finished: false,
+    });
   });
 
   it("is finished once every match has a score", () => {

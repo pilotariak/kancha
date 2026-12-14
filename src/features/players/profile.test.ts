@@ -67,7 +67,10 @@ function ranking(id: string, overrides: Partial<PlayerRanking> = {}): PlayerRank
     rank: 1,
     phase: "Champion",
     final: true,
-    players: [{ licence: ME, name: "PUCHEUX Theo" }, { licence: "054123", name: "JANY Alexandre" }],
+    players: [
+      { licence: ME, name: "PUCHEUX Theo" },
+      { licence: "054123", name: "JANY Alexandre" },
+    ],
     ...overrides,
   };
 }
@@ -203,11 +206,11 @@ describe("specialtyTable", () => {
   it("keeps the rankings' order, without records, before the matches load", () => {
     const rankings = [ranking("1", { specialty: TRINQUET_PLEINE }), ranking("2")];
     expect(
-      specialtyTable(rankings, stats(rankings), undefined).map((r) => [
-        r.specialty.id,
-        r.record,
-      ]),
-    ).toEqual([["146", null], ["143", null]]);
+      specialtyTable(rankings, stats(rankings), undefined).map((r) => [r.specialty.id, r.record]),
+    ).toEqual([
+      ["146", null],
+      ["143", null],
+    ]);
   });
 });
 
@@ -228,8 +231,12 @@ describe("bestResult", () => {
 
 describe("setScores and unbreakableScore", () => {
   it("writes each set from the player's side", () => {
-    expect(setScores([{ player: 15, opponent: 8 }, { player: 9, opponent: 10 }]))
-      .toEqual(["15-8", "9-10"]);
+    expect(
+      setScores([
+        { player: 15, opponent: 8 },
+        { player: 9, opponent: 10 },
+      ]),
+    ).toEqual(["15-8", "9-10"]);
     expect(setScores(null)).toEqual([]);
   });
 
@@ -277,12 +284,14 @@ describe("playerTitles", () => {
 
 describe("clubsBySeason", () => {
   it("lists each season's clubs once, the most recent season first", () => {
-    expect(clubsBySeason([
-      ranking("1", { competition: SEASON_2026, club: BEGLAIS }),
-      ranking("2", { competition: SEASON_2026, club: BORDELAIS }),
-      ranking("3", { competition: SEASON_2026, club: BEGLAIS, specialty: TRINQUET_PLEINE }),
-      ranking("4"),
-    ])).toEqual([
+    expect(
+      clubsBySeason([
+        ranking("1", { competition: SEASON_2026, club: BEGLAIS }),
+        ranking("2", { competition: SEASON_2026, club: BORDELAIS }),
+        ranking("3", { competition: SEASON_2026, club: BEGLAIS, specialty: TRINQUET_PLEINE }),
+        ranking("4"),
+      ]),
+    ).toEqual([
       { competition: SEASON_2026, clubs: [BEGLAIS, BORDELAIS] },
       { competition: SEASON_2025, clubs: [BORDELAIS] },
     ]);
@@ -291,15 +300,21 @@ describe("clubsBySeason", () => {
 
 describe("matchSeasons and pickSeason", () => {
   it("groups by season, then specialty and category, the latest first", () => {
-    const seasons = matchSeasons(mine([
-      result("1", { dateMatch: "06/09/2024" }),
-      result("2", { dateMatch: "13/10/2025", competition: SEASON_2026, scores: undefined }),
-      result("3", { dateMatch: "12/02/2025", specialty: TRINQUET_PLEINE }),
-      result("4", { dateMatch: "22/09/2024", scores: "10/15 12/15" }),
-      result("5", { dateMatch: "30/09/2024", category: SERIE_2 }),
-    ]));
-    expect(seasons.map((s) => [s.competition.id, s.record.played, s.record.won, s.record.lost]))
-      .toEqual([["502", 0, 0, 0], ["506", 4, 3, 1]]);
+    const seasons = matchSeasons(
+      mine([
+        result("1", { dateMatch: "06/09/2024" }),
+        result("2", { dateMatch: "13/10/2025", competition: SEASON_2026, scores: undefined }),
+        result("3", { dateMatch: "12/02/2025", specialty: TRINQUET_PLEINE }),
+        result("4", { dateMatch: "22/09/2024", scores: "10/15 12/15" }),
+        result("5", { dateMatch: "30/09/2024", category: SERIE_2 }),
+      ]),
+    );
+    expect(
+      seasons.map((s) => [s.competition.id, s.record.played, s.record.won, s.record.lost]),
+    ).toEqual([
+      ["502", 0, 0, 0],
+      ["506", 4, 3, 1],
+    ]);
     expect(seasons[1].groups.map((g) => [g.key, ids(g.matches), g.record.played])).toEqual([
       ["506/146/1573", ["3"], 1],
       ["506/143/1574", ["5"], 1],
@@ -308,9 +323,9 @@ describe("matchSeasons and pickSeason", () => {
   });
 
   it("lists a lineup player without a licence, who is in no record", () => {
-    const [season] = matchSeasons(mine([
-      result("1", { clubBLineup: { player1: { name: "(E)" } } }),
-    ]));
+    const [season] = matchSeasons(
+      mine([result("1", { clubBLineup: { player1: { name: "(E)" } } })]),
+    );
     expect(season.groups[0].matches[0].opponents).toEqual([{ name: "(E)", licence: null }]);
   });
 
@@ -401,8 +416,14 @@ describe("PUCHEUX Theo, from Frontis", () => {
   });
 
   it("played for three clubs over four seasons", () => {
-    expect(clubsBySeason(rankings).map((s) => [s.competition.id, s.clubs.map((c) => c.id)]))
-      .toEqual([["502", ["4063"]], ["506", ["4132"]], ["507", ["4132"]], ["517", ["4062"]]]);
+    expect(
+      clubsBySeason(rankings).map((s) => [s.competition.id, s.clubs.map((c) => c.id)]),
+    ).toEqual([
+      ["502", ["4063"]],
+      ["506", ["4132"]],
+      ["507", ["4132"]],
+      ["517", ["4062"]],
+    ]);
   });
 
   it("lists his matches by season, the Pleine matches of 2024-2025 first", () => {

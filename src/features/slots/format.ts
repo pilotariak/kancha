@@ -34,20 +34,24 @@ export function dateNames(t: Translate): DateNames {
 
 /** Short weekday, day and month: "mer. 25 nov.", "aza. 25, az.". */
 export const formatDay = (t: Translate, names: DateNames, date: CivilDate) =>
-  text(t("slot.date.day", {
-    weekday: weekdayName(isoWeekday(date), names.weekdaysShort),
-    day: date.day,
-    month: monthName(date.month, names.monthsShort),
-  }));
+  text(
+    t("slot.date.day", {
+      weekday: weekdayName(isoWeekday(date), names.weekdaysShort),
+      day: date.day,
+      month: monthName(date.month, names.monthsShort),
+    }),
+  );
 
 /** Weekday, day, month and year in full: "mercredi 25 novembre 2026". */
 export const formatLongDate = (t: Translate, names: DateNames, date: CivilDate) =>
-  text(t("slot.date.long", {
-    weekday: weekdayName(isoWeekday(date), names.weekdays),
-    day: date.day,
-    month: monthName(date.month, names.months),
-    year: date.year,
-  }));
+  text(
+    t("slot.date.long", {
+      weekday: weekdayName(isoWeekday(date), names.weekdays),
+      day: date.day,
+      month: monthName(date.month, names.months),
+      year: date.year,
+    }),
+  );
 
 /** A month header: "novembre 2026", "2026(e)ko azaroa". */
 export const formatMonthYear = (t: Translate, names: DateNames, year: number, month: number) =>
@@ -102,8 +106,9 @@ export function formatDeadline(
   const at = parisTime(deadline);
   if (!at) return "";
   const before = daysBetween(at.date, session);
-  const day = before >= 0 && before <= 6
-    ? weekdayName(isoWeekday(at.date), names.weekdays)
-    : formatDay(t, names, at.date);
+  const day =
+    before >= 0 && before <= 6
+      ? weekdayName(isoWeekday(at.date), names.weekdays)
+      : formatDay(t, names, at.date);
   return text(t("slot.date.day_time", { day, time: formatClock(t, at, style) }));
 }

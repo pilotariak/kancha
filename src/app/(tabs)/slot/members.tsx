@@ -75,20 +75,20 @@ export default function SlotMembersScreen() {
       loading={!!slotId && detail.isPending}
       testID="slot-members-screen"
     >
-      {!slotId
-        ? <SlotNotice>{t("slot.errors.not_found")}</SlotNotice>
-        : detail.isError
-        ? (
-          <SlotErrorBox
-            title={t("slot.members_screen.load_error")}
-            error={detail.error}
-            onRetry={() => void detail.refetch()}
-            retrying={detail.isRefetching}
-          />
-        )
-        : !slot
-        ? <Centered label={t("common.loading")} />
-        : <Members slot={slot} created={params.created === "1"} />}
+      {!slotId ? (
+        <SlotNotice>{t("slot.errors.not_found")}</SlotNotice>
+      ) : detail.isError ? (
+        <SlotErrorBox
+          title={t("slot.members_screen.load_error")}
+          error={detail.error}
+          onRetry={() => void detail.refetch()}
+          retrying={detail.isRefetching}
+        />
+      ) : !slot ? (
+        <Centered label={t("common.loading")} />
+      ) : (
+        <Members slot={slot} created={params.created === "1"} />
+      )}
     </SlotPage>
   );
 }
@@ -142,34 +142,31 @@ function InviteCard({ slot }: { slot: SlotDetail }) {
       {!!rotate.error && (
         <SlotErrorBox title={t("slot.members_screen.action_error")} error={rotate.error} />
       )}
-      {organizer && (
-        confirming
-          ? (
-            <>
-              <Paragraph strong>{t("slot.members_screen.rotate_hint")}</Paragraph>
-              <SlotButton
-                label={t("slot.members_screen.rotate_confirm")}
-                tone="primary"
-                busy={rotate.isPending}
-                onPress={() => rotate.mutate(undefined, { onSettled: () => setConfirming(false) })}
-                testID="members-rotate-confirm"
-              />
-              <SlotButton
-                label={t("slot.members_screen.rotate_cancel")}
-                onPress={() => setConfirming(false)}
-                testID="members-rotate-cancel"
-              />
-            </>
-          )
-          : (
+      {organizer
+        && (confirming ? (
+          <>
+            <Paragraph strong>{t("slot.members_screen.rotate_hint")}</Paragraph>
             <SlotButton
-              label={t("slot.members_screen.rotate")}
-              icon={<RefreshCw color={colors.red} size={16} />}
-              onPress={() => setConfirming(true)}
-              testID="members-rotate"
+              label={t("slot.members_screen.rotate_confirm")}
+              tone="primary"
+              busy={rotate.isPending}
+              onPress={() => rotate.mutate(undefined, { onSettled: () => setConfirming(false) })}
+              testID="members-rotate-confirm"
             />
-          )
-      )}
+            <SlotButton
+              label={t("slot.members_screen.rotate_cancel")}
+              onPress={() => setConfirming(false)}
+              testID="members-rotate-cancel"
+            />
+          </>
+        ) : (
+          <SlotButton
+            label={t("slot.members_screen.rotate")}
+            icon={<RefreshCw color={colors.red} size={16} />}
+            onPress={() => setConfirming(true)}
+            testID="members-rotate"
+          />
+        ))}
     </SlotCardBox>
   );
 }
@@ -191,9 +188,11 @@ function NamesCard({ slot }: { slot: SlotDetail }) {
       </SectionTitle>
 
       <View style={styles.listState}>
-        {slot.list_closed
-          ? <Lock color={colors.muted} size={16} />
-          : <LockOpen color={colors.green} size={16} />}
+        {slot.list_closed ? (
+          <Lock color={colors.muted} size={16} />
+        ) : (
+          <LockOpen color={colors.green} size={16} />
+        )}
         <Text style={styles.listStateText} testID="members-list-state">
           {t(
             slot.list_closed ? "slot.members_screen.list_closed" : "slot.members_screen.list_open",
@@ -231,9 +230,13 @@ function NamesCard({ slot }: { slot: SlotDetail }) {
                 ? "slot.members_screen.reopen_list"
                 : "slot.members_screen.close_list",
             )}
-            icon={slot.list_closed
-              ? <LockOpen color={colors.red} size={16} />
-              : <Lock color={colors.red} size={16} />}
+            icon={
+              slot.list_closed ? (
+                <LockOpen color={colors.red} size={16} />
+              ) : (
+                <Lock color={colors.red} size={16} />
+              )
+            }
             busy={setList.isPending}
             onPress={() => setList.mutate(!slot.list_closed)}
             testID="members-toggle-list"
@@ -251,14 +254,17 @@ const ACTION_ICONS: Record<MemberAction, typeof Crown> = {
   release_name: UserMinus,
 };
 
-function MemberRow(
-  { slot, member, recovery, onRecovery }: {
-    slot: SlotDetail;
-    member: MemberView;
-    recovery: RecoveryLink | null;
-    onRecovery: (link: RecoveryLink | null) => void;
-  },
-) {
+function MemberRow({
+  slot,
+  member,
+  recovery,
+  onRecovery,
+}: {
+  slot: SlotDetail;
+  member: MemberView;
+  recovery: RecoveryLink | null;
+  onRecovery: (link: RecoveryLink | null) => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -303,7 +309,9 @@ function MemberRow(
   return (
     <View style={styles.row} testID={`member-${member.id}`}>
       <View style={styles.rowHead}>
-        <Text style={styles.memberName} numberOfLines={1}>{name}</Text>
+        <Text style={styles.memberName} numberOfLines={1}>
+          {name}
+        </Text>
         {isMe && <StatusPill label={t("slot.members_screen.you")} tone="green" size="small" />}
         {member.role === "organizer" && (
           <StatusPill label={t("slot.members_screen.organizer")} tone="dark" size="small" />
@@ -389,16 +397,16 @@ function AddName({ slot }: { slot: SlotDetail }) {
 
   const submit = () => {
     const name = normalizeName(value);
-    const taken = slot.members.some((member) =>
-      member.name && nameKey(member.name) === nameKey(name)
+    const taken = slot.members.some(
+      (member) => member.name && nameKey(member.name) === nameKey(name),
     );
     const next = !name
       ? t("slot.join_flow.name_errors.required")
       : Array.from(name).length > NAME_MAX
-      ? t("slot.join_flow.name_errors.too_long", { max: NAME_MAX })
-      : taken
-      ? t("slot.errors.name_taken")
-      : null;
+        ? t("slot.join_flow.name_errors.too_long", { max: NAME_MAX })
+        : taken
+          ? t("slot.errors.name_taken")
+          : null;
     setProblem(next);
     if (next || add.isPending) return;
     add.mutate(name, { onSuccess: () => setValue("") });
@@ -443,7 +451,11 @@ function AddName({ slot }: { slot: SlotDetail }) {
           <Plus color={colors.onRedStrong} size={20} />
         </Pressable>
       </View>
-      {problem && <Text style={styles.fieldError} accessibilityRole="alert">{problem}</Text>}
+      {problem && (
+        <Text style={styles.fieldError} accessibilityRole="alert">
+          {problem}
+        </Text>
+      )}
       {!!add.error && (
         <SlotErrorBox title={t("slot.members_screen.action_error")} error={add.error} />
       )}

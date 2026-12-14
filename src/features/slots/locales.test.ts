@@ -13,10 +13,9 @@ function leaves(node: unknown, prefix: string): [string, unknown][] {
 
 /** The value at a dotted key, as i18next reads it. */
 const lookup = (locale: object, key: string): unknown =>
-  key.split(".").reduce<unknown>(
-    (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-    locale,
-  );
+  key
+    .split(".")
+    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locale);
 
 // The strings of the session screen and its share messages (#157).
 const SECTIONS = [
@@ -29,8 +28,9 @@ const SECTIONS = [
 
 describe("the session screen's strings", () => {
   const keys = (locale: object) =>
-    SECTIONS.flatMap((section) => leaves(lookup(locale, section), section).map(([key]) => key))
-      .sort();
+    SECTIONS.flatMap((section) =>
+      leaves(lookup(locale, section), section).map(([key]) => key),
+    ).sort();
 
   it.each(Object.entries(LOCALES))("has the same keys in %s as in English", (_, locale) => {
     expect(keys(locale)).toEqual(keys(en));

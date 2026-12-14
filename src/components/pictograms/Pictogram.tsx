@@ -10,20 +10,24 @@ export type PictogramProps = LucideProps;
 const HIDDEN: Pick<
   ViewProps,
   "aria-hidden" | "accessibilityElementsHidden" | "importantForAccessibility"
-> = Platform.OS === "web"
-  ? { "aria-hidden": true }
-  : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" };
+> =
+  Platform.OS === "web"
+    ? { "aria-hidden": true }
+    : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" };
 
 /**
  * The frame of every pictogram, with the defaults of lucide's createLucideIcon: a 24 viewBox, a 2
  * stroke, round caps and joins, no fill. The drawing inherits them: react-native-svg passes them
  * from the Svg to its root group.
  */
-export function Pictogram(
-  { color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, children, ...rest }:
-    & PictogramProps
-    & { children: ReactNode },
-) {
+export function Pictogram({
+  color = "currentColor",
+  size = 24,
+  strokeWidth = 2,
+  absoluteStrokeWidth,
+  children,
+  ...rest
+}: PictogramProps & { children: ReactNode }) {
   return (
     <Svg
       width={size}

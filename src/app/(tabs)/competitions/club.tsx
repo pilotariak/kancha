@@ -78,13 +78,11 @@ function SummaryStrip({ matches }: { matches: ClubMatch[] }) {
         <View style={styles.statDivider} />
         <StatCell value={summary.lost} label={t("club.stat_lost")} />
       </View>
-      {summary.internal > 0
-        ? (
-          <Text style={styles.note} testID="club-internal-note">
-            {t("club.internal_note", { count: summary.internal })}
-          </Text>
-        )
-        : null}
+      {summary.internal > 0 ? (
+        <Text style={styles.note} testID="club-internal-note">
+          {t("club.internal_note", { count: summary.internal })}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -98,11 +96,11 @@ function EntryCard({ entry, showCompetition }: { entry: ClubEntry; showCompetiti
   const round = entry.title
     ? t("ranking.champion")
     : entry.furthest
-    ? t(`rounds.${entry.furthest}`)
-    : null;
+      ? t(`rounds.${entry.furthest}`)
+      : null;
   const meta = [
     // The picker names the season: "Championnat Jeunes CCAPB", not its full name.
-    showCompetition ? parseSeason(entry.competition.name)?.label ?? entry.competition.name : null,
+    showCompetition ? (parseSeason(entry.competition.name)?.label ?? entry.competition.name) : null,
     entry.category?.name,
     t("details.matches_count", { count: entry.matches }),
   ].filter(Boolean);
@@ -112,13 +110,11 @@ function EntryCard({ entry, showCompetition }: { entry: ClubEntry; showCompetiti
       <View style={styles.cardBody}>
         <SpecialtyLabel name={entry.specialty.name} textStyle={styles.cardTitle} />
         <Text style={styles.cardMeta}>{meta.join(" · ")}</Text>
-        {round
-          ? (
-            <View style={styles.pillRow}>
-              <StatusPill label={round} tone={entry.title ? "amber" : "soft"} size="small" />
-            </View>
-          )
-          : null}
+        {round ? (
+          <View style={styles.pillRow}>
+            <StatusPill label={round} tone={entry.title ? "amber" : "soft"} size="small" />
+          </View>
+        ) : null}
       </View>
       {entry.category ? <ChevronRight color={colors.muted} size={18} /> : null}
     </>
@@ -126,24 +122,22 @@ function EntryCard({ entry, showCompetition }: { entry: ClubEntry; showCompetiti
   const label = [entry.specialty.name, ...meta, round].filter(Boolean).join(", ");
 
   // A result without a category cannot be picked on the results screen: no link.
-  return entry.category
-    ? (
-      <CardLink
-        href={entryHref(entry, entry.category.id)}
-        style={[styles.card, styles.cardRow]}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={t("club.entry_hint")}
-        testID={`club-entry-${entry.key}`}
-      >
-        {body}
-      </CardLink>
-    )
-    : (
-      <View style={[styles.card, styles.cardRow]} accessible accessibilityLabel={label}>
-        {body}
-      </View>
-    );
+  return entry.category ? (
+    <CardLink
+      href={entryHref(entry, entry.category.id)}
+      style={[styles.card, styles.cardRow]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={t("club.entry_hint")}
+      testID={`club-entry-${entry.key}`}
+    >
+      {body}
+    </CardLink>
+  ) : (
+    <View style={[styles.card, styles.cardRow]} accessible accessibilityLabel={label}>
+      {body}
+    </View>
+  );
 }
 
 // ─── Results ──────────────────────────────────────────────────────────────────
@@ -159,8 +153,7 @@ function useMatchWords(match: ClubMatch) {
       matchPhaseLabel(result.phase, t),
       result.category?.name,
       // The language the strings resolved to, so a "de" device gets an English date too.
-      formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en")
-        ?? t("details.date_to_come"),
+      formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en") ?? t("details.date_to_come"),
     ].filter((part): part is string => !!part),
   };
 }
@@ -177,7 +170,9 @@ function ResultRow({ match, first }: { match: ClubMatch; first: boolean }) {
     ...words.sets,
     match.result.specialty.name,
     ...words.details,
-  ].filter(Boolean).join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <View
@@ -192,9 +187,9 @@ function ResultRow({ match, first }: { match: ClubMatch; first: boolean }) {
       </View>
       <SpecialtyLabel name={match.result.specialty.name} textStyle={styles.resultSpecialty} />
       <View style={styles.pillRow}>
-        {words.outcome && match.outcome !== "unplayed"
-          ? <StatusPill label={words.outcome} tone={OUTCOME_TONE[match.outcome]} size="small" />
-          : null}
+        {words.outcome && match.outcome !== "unplayed" ? (
+          <StatusPill label={words.outcome} tone={OUTCOME_TONE[match.outcome]} size="small" />
+        ) : null}
         <Text style={styles.resultMeta}>{words.details.join(" · ")}</Text>
       </View>
     </View>
@@ -237,9 +232,11 @@ function ResultsSection({ matches }: { matches: ClubMatch[] }) {
           <Text style={styles.toggleLabel}>
             {all ? t("club.see_latest") : t("club.see_all", { count: byDate.length })}
           </Text>
-          {all
-            ? <ChevronUp color={colors.ink} size={18} />
-            : <ChevronDown color={colors.ink} size={18} />}
+          {all ? (
+            <ChevronUp color={colors.ink} size={18} />
+          ) : (
+            <ChevronDown color={colors.ink} size={18} />
+          )}
         </Pressable>
       )}
     </View>
@@ -253,9 +250,10 @@ function TitleCard({ match }: { match: ClubMatch }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const words = useMatchWords(match);
-  const final = match.outcome === "internal"
-    ? t("club.title_internal")
-    : t("club.title_against", { name: match.opponent.name });
+  const final =
+    match.outcome === "internal"
+      ? t("club.title_internal")
+      : t("club.title_against", { name: match.opponent.name });
   const meta = [match.result.category?.name, words.sets.join(" ")].filter(Boolean).join(" · ");
 
   return (
@@ -268,7 +266,9 @@ function TitleCard({ match }: { match: ClubMatch }) {
         match.result.category?.name,
         ...words.sets,
         final,
-      ].filter(Boolean).join(", ")}
+      ]
+        .filter(Boolean)
+        .join(", ")}
       testID={`club-title-${match.result.id}`}
     >
       <View style={styles.trophy}>
@@ -312,7 +312,7 @@ export default function ClubScreen() {
   const pairs = useMemo(
     () =>
       group?.competitions.map(({ competition }) => ({ clubId: id, competitionId: competition.id }))
-        ?? [],
+      ?? [],
     [group, id],
   );
   const results = useClubResults(pairs);
@@ -348,15 +348,15 @@ export default function ClubScreen() {
           eyebrow={t("club.eyebrow")}
           title={club?.name ?? t("club.title")}
           loading={clubPending}
-          action={club
-            ? (
+          action={
+            club ? (
               <FollowButton
                 favourite={{ kind: "club", id: club.id, name: club.name }}
                 name={club.name}
                 testID="club-follow"
               />
-            )
-            : null}
+            ) : null
+          }
         />
 
         <View style={styles.body}>
@@ -386,9 +386,9 @@ export default function ClubScreen() {
           {isError && (
             <View style={styles.errorBox} accessibilityRole="alert">
               <Text style={styles.errorTitle}>{t("club.error_load")}</Text>
-              {error instanceof Error && error.message
-                ? <Text style={styles.errorDetail}>{error.message}</Text>
-                : null}
+              {error instanceof Error && error.message ? (
+                <Text style={styles.errorDetail}>{error.message}</Text>
+              ) : null}
               <Pressable
                 style={styles.retryButton}
                 onPress={retry}
@@ -397,9 +397,11 @@ export default function ClubScreen() {
                 accessibilityLabel={t("error.retry")}
                 accessibilityState={{ busy: isRefetching, disabled: isRefetching }}
               >
-                {isRefetching
-                  ? <ActivityIndicator color={colors.red} size="small" />
-                  : <RotateCcw color={colors.red} size={14} />}
+                {isRefetching ? (
+                  <ActivityIndicator color={colors.red} size="small" />
+                ) : (
+                  <RotateCcw color={colors.red} size={14} />
+                )}
                 <Text style={styles.retryLabel}>{t("error.retry")}</Text>
               </Pressable>
             </View>
@@ -424,11 +426,7 @@ export default function ClubScreen() {
                 />
                 <CardGrid columns={columns} style={styles.grid}>
                   {entries.map((entry) => (
-                    <EntryCard
-                      key={entry.key}
-                      entry={entry}
-                      showCompetition={pairs.length > 1}
-                    />
+                    <EntryCard key={entry.key} entry={entry} showCompetition={pairs.length > 1} />
                   ))}
                 </CardGrid>
               </View>
@@ -442,7 +440,9 @@ export default function ClubScreen() {
                     title={t("club.titles_title")}
                   />
                   <CardGrid columns={columns} style={styles.grid}>
-                    {titles.map((match) => <TitleCard key={match.result.id} match={match} />)}
+                    {titles.map((match) => (
+                      <TitleCard key={match.result.id} match={match} />
+                    ))}
                   </CardGrid>
                 </View>
               )}

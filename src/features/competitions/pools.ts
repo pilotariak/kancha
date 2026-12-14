@@ -73,10 +73,16 @@ function sourcePools<T extends PoolMatch>(days: readonly MatchDay<T>[]): MatchPo
   for (const day of days) {
     for (const result of day.results) {
       const number = result.pool!;
-      const poolPhase = phases.size > 1 ? result.poolPhase ?? null : null;
+      const poolPhase = phases.size > 1 ? (result.poolPhase ?? null) : null;
       const key = poolPhase === null ? `pool-${number}` : `phase-${poolPhase}-pool-${number}`;
-      const pool = pools.get(key)
-        ?? { key, number, poolPhase, today: false, open: false, results: [] };
+      const pool = pools.get(key) ?? {
+        key,
+        number,
+        poolPhase,
+        today: false,
+        open: false,
+        results: [],
+      };
       pool.open ||= day.open;
       pool.today ||= day.today;
       pool.results.push(result);
@@ -84,8 +90,8 @@ function sourcePools<T extends PoolMatch>(days: readonly MatchDay<T>[]): MatchPo
     }
   }
   if (pools.size < 2) return null;
-  return [...pools.values()].sort((a, b) =>
-    (a.poolPhase ?? 0) - (b.poolPhase ?? 0) || a.number - b.number
+  return [...pools.values()].sort(
+    (a, b) => (a.poolPhase ?? 0) - (b.poolPhase ?? 0) || a.number - b.number,
   );
 }
 
@@ -120,10 +126,7 @@ export function groupByPool<T extends PoolMatch>(
   const licences = new Map<T, string[]>();
   for (const day of days) {
     for (const result of day.results) {
-      const players = [
-        ...sideLicences(result.clubALineup),
-        ...sideLicences(result.clubBLineup),
-      ];
+      const players = [...sideLicences(result.clubALineup), ...sideLicences(result.clubBLineup)];
       licences.set(result, players);
       for (const licence of players) teams.union(players[0], licence);
     }

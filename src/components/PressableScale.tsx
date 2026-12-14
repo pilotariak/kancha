@@ -79,32 +79,32 @@ export function PressableScale({
 
   const webHandlers: Partial<PressableProps> = isWeb
     ? {
-      onHoverIn: (event: Parameters<Handler<"onHoverIn">>[0]) => {
-        setHovered(true);
-        onHoverIn?.(event);
-      },
-      onHoverOut: (event: Parameters<Handler<"onHoverOut">>[0]) => {
-        setHovered(false);
-        onHoverOut?.(event);
-      },
-      onFocus: (event: Parameters<Handler<"onFocus">>[0]) => {
-        setFocusRing(isFocusVisible());
-        onFocus?.(event);
-      },
-      onBlur: (event: Parameters<Handler<"onBlur">>[0]) => {
-        setFocusRing(false);
-        onBlur?.(event);
-      },
-    }
+        onHoverIn: (event: Parameters<Handler<"onHoverIn">>[0]) => {
+          setHovered(true);
+          onHoverIn?.(event);
+        },
+        onHoverOut: (event: Parameters<Handler<"onHoverOut">>[0]) => {
+          setHovered(false);
+          onHoverOut?.(event);
+        },
+        onFocus: (event: Parameters<Handler<"onFocus">>[0]) => {
+          setFocusRing(isFocusVisible());
+          onFocus?.(event);
+        },
+        onBlur: (event: Parameters<Handler<"onBlur">>[0]) => {
+          setFocusRing(false);
+          onBlur?.(event);
+        },
+      }
     : { onHoverIn, onHoverOut, onFocus, onBlur };
 
   return (
     <AnimatedPressable
       {...props}
       {...webHandlers}
-      android_ripple={ripples
-        ? { color: colors.ripple, foreground: true, ...android_ripple }
-        : android_ripple}
+      android_ripple={
+        ripples ? { color: colors.ripple, foreground: true, ...android_ripple } : android_ripple
+      }
       style={[
         style,
         ripples && rippleClip,

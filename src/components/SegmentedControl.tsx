@@ -24,12 +24,12 @@ export interface Segment<T extends string> {
 export const selectOnSpace = (select: () => void) =>
   Platform.OS === "web"
     ? {
-      onKeyDown: (event: { key: string; preventDefault: () => void }) => {
-        if (event.key !== " ") return;
-        event.preventDefault();
-        select();
-      },
-    }
+        onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+          if (event.key !== " ") return;
+          event.preventDefault();
+          select();
+        },
+      }
     : {};
 
 interface SegmentedControlProps<T extends string> {
@@ -45,9 +45,13 @@ interface SegmentedControlProps<T extends string> {
  * Switches between views of the same content: a neutral track, the active
  * segment in white with a ring and a shadow, ink text. No red: picking a view is not an action.
  */
-export function SegmentedControl<T extends string>(
-  { segments, value, onChange, iconOnly = false, testID }: SegmentedControlProps<T>,
-) {
+export function SegmentedControl<T extends string>({
+  segments,
+  value,
+  onChange,
+  iconOnly = false,
+  testID,
+}: SegmentedControlProps<T>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const interaction = useInteractionStyles();
@@ -77,11 +81,7 @@ export function SegmentedControl<T extends string>(
             key={option}
             style={(state: InteractionState) => [
               styles.segment,
-              iconOnly
-                ? styles.segmentIconOnly
-                : equal
-                ? styles.segmentEqual
-                : styles.segmentFit,
+              iconOnly ? styles.segmentIconOnly : equal ? styles.segmentEqual : styles.segmentFit,
               active ? styles.segmentActive : state.hovered && styles.segmentHovered,
               showsFocusRing(state) && interaction.focusRing,
             ]}
@@ -92,16 +92,14 @@ export function SegmentedControl<T extends string>(
             aria-selected={active}
             testID={testID ? `${testID}-${option}` : undefined}
           >
-            {Icon && (showIcons || iconOnly)
-              ? <Icon size={iconOnly ? 18 : 14} color={active ? colors.ink : colors.text} />
-              : null}
-            {iconOnly
-              ? null
-              : (
-                <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
-                  {label}
-                </Text>
-              )}
+            {Icon && (showIcons || iconOnly) ? (
+              <Icon size={iconOnly ? 18 : 14} color={active ? colors.ink : colors.text} />
+            ) : null}
+            {iconOnly ? null : (
+              <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
+                {label}
+              </Text>
+            )}
           </Pressable>
         );
       })}

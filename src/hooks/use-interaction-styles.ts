@@ -31,8 +31,11 @@ export type InteractionState = PressableStateCallbackType & {
  * `:focus-visible` keeps it to keyboard focus. Call it when `focused` is true.
  */
 export function isFocusVisible(): boolean {
-  return Platform.OS === "web" && typeof document !== "undefined"
-    && document.activeElement?.matches(":focus-visible") === true;
+  return (
+    Platform.OS === "web"
+    && typeof document !== "undefined"
+    && document.activeElement?.matches(":focus-visible") === true
+  );
 }
 
 /** The ring to draw for this state: keyboard focus only. */

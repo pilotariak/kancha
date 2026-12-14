@@ -53,7 +53,10 @@ function useKeepAwakeWhile(active: boolean) {
 
   useEffect(() => {
     if (!active) return;
-    const taken = activateKeepAwakeAsync(tag).then(() => true, () => false);
+    const taken = activateKeepAwakeAsync(tag).then(
+      () => true,
+      () => false,
+    );
     return () => {
       void taken.then((held) => {
         if (held) return deactivateKeepAwake(tag);
@@ -114,7 +117,9 @@ function TeamHalf({ team, score, target, placement, edgeInset, onAdd, onUndo }: 
   const teamRow = (
     <View style={styles.teamRow}>
       <View style={styles.teamNameWrap} aria-hidden>
-        <Text style={styles.teamName} numberOfLines={1}>{team}</Text>
+        <Text style={styles.teamName} numberOfLines={1}>
+          {team}
+        </Text>
       </View>
       <Pressable
         style={(interaction: InteractionState) => [
@@ -171,21 +176,19 @@ function TeamHalf({ team, score, target, placement, edgeInset, onAdd, onUndo }: 
           column,
         ]}
       >
-        {isTop
-          ? (
-            <>
-              {teamRow}
-              {scoreRow}
-              {bar}
-            </>
-          )
-          : (
-            <>
-              {bar}
-              {scoreRow}
-              {teamRow}
-            </>
-          )}
+        {isTop ? (
+          <>
+            {teamRow}
+            {scoreRow}
+            {bar}
+          </>
+        ) : (
+          <>
+            {bar}
+            {scoreRow}
+            {teamRow}
+          </>
+        )}
       </View>
     </View>
   );
@@ -228,16 +231,22 @@ function WinScreen({ state, onUndo, onNewGame }: WinProps) {
         </Animated.View>
 
         <Text style={styles.winLabel}>{t("score.winner")}</Text>
-        <Text style={styles.winTeam} accessibilityRole="header">{winnerName}</Text>
+        <Text style={styles.winTeam} accessibilityRole="header">
+          {winnerName}
+        </Text>
 
         <View style={styles.winScoreCard}>
           <View style={styles.winScoreRow}>
-            <Text style={styles.winScoreTeam} numberOfLines={1}>{state.teamA}</Text>
+            <Text style={styles.winScoreTeam} numberOfLines={1}>
+              {state.teamA}
+            </Text>
             <Text style={styles.winScoreNum}>{state.scoreA}</Text>
           </View>
           <View style={styles.winScoreDivider} />
           <View style={styles.winScoreRow}>
-            <Text style={styles.winScoreTeam} numberOfLines={1}>{state.teamB}</Text>
+            <Text style={styles.winScoreTeam} numberOfLines={1}>
+              {state.teamB}
+            </Text>
             <Text style={styles.winScoreNum}>{state.scoreB}</Text>
           </View>
         </View>
@@ -298,10 +307,8 @@ function Match({ settings }: { settings: MatchSettings }) {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const [state, dispatch] = useReducer(
-    reducer,
-    settings,
-    (s) => reducer(INITIAL, { type: "start", ...s }),
+  const [state, dispatch] = useReducer(reducer, settings, (s) =>
+    reducer(INITIAL, { type: "start", ...s }),
   );
 
   useKeepAwakeWhile(state.phase === "playing");
@@ -401,7 +408,11 @@ export default function MatchScreen() {
   const params = useLocalSearchParams<MatchParams>();
   // The static HTML of /match knows no query string: render nothing until hydrated, so a reload
   // of /match?teamA=… hydrates the same empty tree before it reads the params.
-  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   if (!hydrated) return null;
   const settings = parseSettings(params);
   return settings ? <Match settings={settings} /> : <Redirect href="/(tabs)/score" />;

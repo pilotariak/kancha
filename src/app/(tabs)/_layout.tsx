@@ -23,15 +23,16 @@ export default function TabLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
 
-  const androidColors = Platform.OS === "android"
-    ? {
-      backgroundColor: colors.tabBar,
-      iconColor: colors.tabIconInactive,
-      labelStyle: { color: colors.tabIconInactive, fontSize: 12, fontWeight: "700" },
-      indicatorColor: colors.redSoft,
-      rippleColor: colors.ripple,
-    } as const
-    : undefined;
+  const androidColors =
+    Platform.OS === "android"
+      ? ({
+          backgroundColor: colors.tabBar,
+          iconColor: colors.tabIconInactive,
+          labelStyle: { color: colors.tabIconInactive, fontSize: 12, fontWeight: "700" },
+          indicatorColor: colors.redSoft,
+          rippleColor: colors.ripple,
+        } as const)
+      : undefined;
 
   return (
     <NativeTabs tintColor={colors.red} minimizeBehavior="onScrollDown" {...androidColors}>

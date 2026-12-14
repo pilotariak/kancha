@@ -270,8 +270,9 @@ export function stepErrors(draft: SlotDraft, step: WizardStep, today: CivilDate)
 
 /** The first step with an error, or null when the draft is complete. */
 export function firstInvalidStep(draft: SlotDraft, today: CivilDate): WizardStep | null {
-  return WIZARD_STEPS.find((step) => Object.keys(stepErrors(draft, step, today)).length > 0)
-    ?? null;
+  return (
+    WIZARD_STEPS.find((step) => Object.keys(stepErrors(draft, step, today)).length > 0) ?? null
+  );
 }
 
 /**

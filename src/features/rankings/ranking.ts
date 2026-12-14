@@ -120,8 +120,7 @@ function compareMatches(
   }
   const pa = parsePhase(a.match.phase);
   const pb = parsePhase(b.match.phase);
-  return ROUND_ORDER[pa.type] - ROUND_ORDER[pb.type] || pa.number - pb.number
-    || a.index - b.index;
+  return ROUND_ORDER[pa.type] - ROUND_ORDER[pb.type] || pa.number - pb.number || a.index - b.index;
 }
 
 /**
@@ -181,7 +180,7 @@ export function phaseLabel(row: Pick<RankingRow, "isChampion" | "phase">, t: TFu
 /** The form in words, as a screen reader says it: "last results: win, win, loss". */
 export function formLabel(form: readonly FormResult[], t: TFunction): string {
   const results = form.map((r) =>
-    t(r === "W" ? "ranking.form_win_a11y" : "ranking.form_loss_a11y")
+    t(r === "W" ? "ranking.form_win_a11y" : "ranking.form_loss_a11y"),
   );
   return t("ranking.form_a11y", { results: results.join(", ") });
 }

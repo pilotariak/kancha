@@ -63,13 +63,15 @@ describe("rankingClubCompetitions", () => {
     }) satisfies Pick<PlayerRanking, "club" | "competition" | "players">;
 
   it("takes each club and competition of the rankings once, teams of three included", () => {
-    expect(rankingClubCompetitions([
-      ranking("4063", "502", ["066629"]),
-      ranking("4132", "506", ["054123", "066629"]),
-      ranking("4132", "506", ["054123", "066629", "022738"]),
-      ranking("4132", "507", ["054123", "066629", "103493"]),
-      ranking("4062", "517", ["066629", "073197", "073842"]),
-    ])).toEqual([
+    expect(
+      rankingClubCompetitions([
+        ranking("4063", "502", ["066629"]),
+        ranking("4132", "506", ["054123", "066629"]),
+        ranking("4132", "506", ["054123", "066629", "022738"]),
+        ranking("4132", "507", ["054123", "066629", "103493"]),
+        ranking("4062", "517", ["066629", "073197", "073842"]),
+      ]),
+    ).toEqual([
       { clubId: "4063", competitionId: "502" },
       { clubId: "4132", competitionId: "506" },
       { clubId: "4132", competitionId: "507" },
@@ -175,18 +177,23 @@ describe("playerMatches", () => {
     ]);
     expect(matches.map((m) => m.outcome)).toEqual(["unscored", "unscored", "unscored", "even"]);
     expect(matches[0].sets).toBeNull();
-    expect(matches[3].sets).toEqual([{ player: 15, opponent: 10 }, { player: 10, opponent: 15 }]);
+    expect(matches[3].sets).toEqual([
+      { player: 15, opponent: 10 },
+      { player: 10, opponent: 15 },
+    ]);
   });
 });
 
 describe("matchTotals", () => {
   it("counts the matches with a score, level ones as played, and every set won or lost", () => {
-    const totals = matchTotals(mine([
-      result("1", { scores: "15/10 15/12" }),
-      result("2", { scores: "10/15 15/12 05/10" }),
-      result("3", { scores: "15/10 10/15 10/10" }),
-      result("4", { scores: undefined }),
-    ]));
+    const totals = matchTotals(
+      mine([
+        result("1", { scores: "15/10 15/12" }),
+        result("2", { scores: "10/15 15/12 05/10" }),
+        result("3", { scores: "15/10 10/15 10/10" }),
+        result("4", { scores: undefined }),
+      ]),
+    );
     expect(totals).toEqual({
       played: 3,
       won: 1,
@@ -211,12 +218,16 @@ describe("matchTotals", () => {
 
 describe("finalsRecord", () => {
   it("counts the finals with a score", () => {
-    expect(finalsRecord(mine([
-      result("1", { phase: "F 1" }),
-      result("2", { phase: "F 1", scores: "10/15 12/15" }),
-      result("3", { phase: "F 1", scores: undefined }),
-      result("4", { phase: "D 1" }),
-    ]))).toEqual({ played: 2, won: 1, lost: 1 });
+    expect(
+      finalsRecord(
+        mine([
+          result("1", { phase: "F 1" }),
+          result("2", { phase: "F 1", scores: "10/15 12/15" }),
+          result("3", { phase: "F 1", scores: undefined }),
+          result("4", { phase: "D 1" }),
+        ]),
+      ),
+    ).toEqual({ played: 2, won: 1, lost: 1 });
   });
 });
 
@@ -240,7 +251,8 @@ describe("playerForm and currentStreak", () => {
         result(String(i + 1), {
           dateMatch: `${String(i + 1).padStart(2, "0")}/10/2024`,
           scores: i < 2 ? LOST : WON,
-        })),
+        }),
+      ),
     );
     expect(playerForm(matches)).toEqual(Array(10).fill("W"));
     expect(playerForm(matches, 12)).toEqual(["L", "L", ...Array(10).fill("W")]);
@@ -273,13 +285,15 @@ describe("seasonRecords and specialtyRecords", () => {
   const OLDEST = { id: "120", name: "Championnat 2023-2024" };
 
   it("orders the seasons by their latest match and counts the matches with a score", () => {
-    const seasons = seasonRecords(mine([
-      result("1", { competition: MIDDLE, dateMatch: "12/02/2025" }),
-      result("2", { competition: OLDEST, dateMatch: "24/09/2023", scores: "10/15 12/15" }),
-      result("3", { competition: LATEST, dateMatch: "17/01/2026" }),
-      result("4", { competition: MIDDLE, dateMatch: "22/09/2024", scores: "10/15 12/15" }),
-      result("5", { competition: LATEST, dateMatch: "07/03/2026", scores: undefined }),
-    ]));
+    const seasons = seasonRecords(
+      mine([
+        result("1", { competition: MIDDLE, dateMatch: "12/02/2025" }),
+        result("2", { competition: OLDEST, dateMatch: "24/09/2023", scores: "10/15 12/15" }),
+        result("3", { competition: LATEST, dateMatch: "17/01/2026" }),
+        result("4", { competition: MIDDLE, dateMatch: "22/09/2024", scores: "10/15 12/15" }),
+        result("5", { competition: LATEST, dateMatch: "07/03/2026", scores: undefined }),
+      ]),
+    );
     expect(seasons).toEqual([
       { competition: LATEST, played: 1, won: 1, lost: 0 },
       { competition: MIDDLE, played: 2, won: 1, lost: 1 },
@@ -288,11 +302,13 @@ describe("seasonRecords and specialtyRecords", () => {
   });
 
   it("puts the most played specialty first", () => {
-    const specialties = specialtyRecords(mine([
-      result("1", { specialty: TRINQUET_PLEINE, dateMatch: "12/02/2025" }),
-      result("2", { specialty: TRINQUET_CREUSE, dateMatch: "22/09/2024" }),
-      result("3", { specialty: TRINQUET_CREUSE, dateMatch: "09/10/2024", scores: "10/15 12/15" }),
-    ]));
+    const specialties = specialtyRecords(
+      mine([
+        result("1", { specialty: TRINQUET_PLEINE, dateMatch: "12/02/2025" }),
+        result("2", { specialty: TRINQUET_CREUSE, dateMatch: "22/09/2024" }),
+        result("3", { specialty: TRINQUET_CREUSE, dateMatch: "09/10/2024", scores: "10/15 12/15" }),
+      ]),
+    );
     expect(specialties).toEqual([
       { specialty: TRINQUET_CREUSE, played: 2, won: 1, lost: 1 },
       { specialty: TRINQUET_PLEINE, played: 1, won: 1, lost: 0 },
@@ -370,12 +386,13 @@ describe("PUCHEUX Theo, from Frontis", () => {
       ["507", 7, 7, 0],
       ["517", 5, 4, 1],
     ]);
-    expect(specialtyRecords(matches).map((s) => [s.specialty.id, s.played, s.won, s.lost]))
-      .toEqual([
+    expect(specialtyRecords(matches).map((s) => [s.specialty.id, s.played, s.won, s.lost])).toEqual(
+      [
         ["143", 19, 17, 2],
         ["146", 10, 5, 5],
         ["136", 7, 7, 0],
-      ]);
+      ],
+    );
   });
 
   it("played 24 matches with JANY Alexandre, and lost three of three to PUCHEUX Kevin", () => {

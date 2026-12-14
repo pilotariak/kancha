@@ -8,10 +8,12 @@ import { SCREEN_TITLE_KEYS, screenTitleKey } from "./screen-title";
 const LOCALES = { en, es, eu, fr } as const;
 
 function lookup(messages: unknown, key: string): unknown {
-  return key.split(".").reduce<unknown>(
-    (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-    messages,
-  );
+  return key
+    .split(".")
+    .reduce<unknown>(
+      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+      messages,
+    );
 }
 
 describe("screenTitleKey", () => {

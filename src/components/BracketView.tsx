@@ -142,39 +142,39 @@ function TeamRow({ name, club, clubId, points, outcome, isFinal, size }: TeamRow
       </View>
       <View style={styles.teamInfo}>
         {/* Without a lineup, the side's name is its club's. */}
-        {club
-          ? <Text style={nameStyle}>{name}</Text>
-          : <ClubLink club={{ id: clubId, name }} textStyle={nameStyle} style={styles.clubLink} />}
-        {club
-          ? (
-            <ClubLink
-              club={{ id: clubId, name: club }}
-              textStyle={[styles.teamClub, node && styles.teamClubNode]}
-              style={styles.clubLink}
-            />
-          )
-          : null}
+        {club ? (
+          <Text style={nameStyle}>{name}</Text>
+        ) : (
+          <ClubLink club={{ id: clubId, name }} textStyle={nameStyle} style={styles.clubLink} />
+        )}
+        {club ? (
+          <ClubLink
+            club={{ id: clubId, name: club }}
+            textStyle={[styles.teamClub, node && styles.teamClubNode]}
+            style={styles.clubLink}
+          />
+        ) : null}
       </View>
-      {points
-        ? (
-          <View style={styles.sets}>
-            {points.map((p, i) => (
-              <Text
-                key={i}
-                style={[
-                  styles.set,
-                  node && styles.setNode,
-                  isFinal && (node ? styles.setNodeFinal : styles.setFinal),
-                  outcome === "won" && styles.setWon,
-                  outcome === "lost" && styles.setLost,
-                ]}
-              >
-                {p}
-              </Text>
-            ))}
-          </View>
-        )
-        : <Text style={[styles.scorePending, node && styles.scorePendingNode]}>—</Text>}
+      {points ? (
+        <View style={styles.sets}>
+          {points.map((p, i) => (
+            <Text
+              key={i}
+              style={[
+                styles.set,
+                node && styles.setNode,
+                isFinal && (node ? styles.setNodeFinal : styles.setFinal),
+                outcome === "won" && styles.setWon,
+                outcome === "lost" && styles.setLost,
+              ]}
+            >
+              {p}
+            </Text>
+          ))}
+        </View>
+      ) : (
+        <Text style={[styles.scorePending, node && styles.scorePendingNode]}>—</Text>
+      )}
     </View>
   );
 }
@@ -184,14 +184,21 @@ function TeamRow({ name, club, clubId, points, outcome, isFinal, size }: TeamRow
  * gets a green check, bold ink sets; the other one muted sets. No mark when the
  * score is missing or the sets are even.
  */
-export function TeamRows(
-  { result, isFinal, size }: { result: Result; isFinal: boolean; size: TeamRowsSize },
-) {
+export function TeamRows({
+  result,
+  isFinal,
+  size,
+}: {
+  result: Result;
+  isFinal: boolean;
+  size: TeamRowsSize;
+}) {
   const styles = useThemedStyles(makeStyles);
   const score = parseMatchScore(result.scores);
   const lineupA = formatLineup(result.clubALineup);
   const lineupB = formatLineup(result.clubBLineup);
-  const outcome = (side: Side) => !score?.winner ? "even" : score.winner === side ? "won" : "lost";
+  const outcome = (side: Side) =>
+    !score?.winner ? "even" : score.winner === side ? "won" : "lost";
 
   return (
     <View>
@@ -220,18 +227,21 @@ export function TeamRows(
 
 // ─── Match node ───────────────────────────────────────────────────────────────
 
-function MatchNode(
-  { result, isFinal, colors, fill }: {
-    result: Result;
-    isFinal: boolean;
-    colors: PhaseColors;
-    /**
-     * Instead of the fixed column width: "width" takes its column's width, "cell" also its
-     * grid cell's height, so the nodes of a row line up.
-     */
-    fill?: "width" | "cell";
-  },
-) {
+function MatchNode({
+  result,
+  isFinal,
+  colors,
+  fill,
+}: {
+  result: Result;
+  isFinal: boolean;
+  colors: PhaseColors;
+  /**
+   * Instead of the fixed column width: "width" takes its column's width, "cell" also its
+   * grid cell's height, so the nodes of a row line up.
+   */
+  fill?: "width" | "cell";
+}) {
   const styles = useThemedStyles(makeStyles);
   const hasScore = parseMatchScore(result.scores) != null;
 
@@ -268,9 +278,9 @@ function RoundPill({ group }: { group: RoundGroup }) {
         {t(`rounds.${group.type}`)}
       </Text>
       {/* No count for a round of one match: "FINALE 1" would read as the match's number. */}
-      {count === null
-        ? null
-        : <Text style={[styles.columnHeaderCount, { color: colors.count }]}>{count}</Text>}
+      {count === null ? null : (
+        <Text style={[styles.columnHeaderCount, { color: colors.count }]}>{count}</Text>
+      )}
     </View>
   );
 }
@@ -279,9 +289,15 @@ function RoundPill({ group }: { group: RoundGroup }) {
  * One round: its pill, then its nodes one card wide. `fill` shares a row's width (fit layout);
  * `width` sets the column's own (the phone knockout row). Either way the nodes take its width.
  */
-function RoundColumn(
-  { group, fill = false, width }: { group: RoundGroup; fill?: boolean; width?: number },
-) {
+function RoundColumn({
+  group,
+  fill = false,
+  width,
+}: {
+  group: RoundGroup;
+  fill?: boolean;
+  width?: number;
+}) {
   const styles = useThemedStyles(makeStyles);
   const colors = usePhaseColors()[group.type];
   const isFinal = group.type === "F";
@@ -407,18 +423,16 @@ function KnockoutRow({ rounds }: { rounds: RoundGroup[] }) {
         >
           {columns}
         </ScrollView>
-        {hasMore
-          ? (
-            <LinearGradient
-              pointerEvents="none"
-              // An 8-digit hex keeps the cream hue: "transparent" fades through gray on web.
-              colors={[`${colors.cream}00`, colors.cream]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.fade}
-            />
-          )
-          : null}
+        {hasMore ? (
+          <LinearGradient
+            pointerEvents="none"
+            // An 8-digit hex keeps the cream hue: "transparent" fades through gray on web.
+            colors={[`${colors.cream}00`, colors.cream]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.fade}
+          />
+        ) : null}
       </View>
       {rounds.length > 1 && <PageDots count={rounds.length} active={page} />}
     </View>
@@ -440,11 +454,7 @@ function PoolRound({ group }: { group: RoundGroup }) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   // The language the strings resolved to, so a "de" device gets an English date too.
-  const summary = poolSummaryLabel(
-    summarizePool(group.results),
-    t,
-    i18n.resolvedLanguage ?? "en",
-  );
+  const summary = poolSummaryLabel(summarizePool(group.results), t, i18n.resolvedLanguage ?? "en");
 
   return (
     <View style={styles.pool}>
@@ -497,10 +507,14 @@ export function BracketView({ rounds, columns = 1 }: { rounds: RoundGroup[]; col
       <View style={styles.fit}>
         {knockout.length > 0 && (
           <View style={styles.fitRow}>
-            {knockout.map((group) => <RoundColumn key={group.type} group={group} fill />)}
+            {knockout.map((group) => (
+              <RoundColumn key={group.type} group={group} fill />
+            ))}
           </View>
         )}
-        {groups.map((group) => <RoundGrid key={group.type} group={group} columns={columns} />)}
+        {groups.map((group) => (
+          <RoundGrid key={group.type} group={group} columns={columns} />
+        ))}
       </View>
     );
   }
@@ -509,7 +523,9 @@ export function BracketView({ rounds, columns = 1 }: { rounds: RoundGroup[]; col
     return (
       <View style={styles.phone}>
         <KnockoutRow rounds={knockout} />
-        {groups.map((group) => <PoolRound key={group.type} group={group} />)}
+        {groups.map((group) => (
+          <PoolRound key={group.type} group={group} />
+        ))}
       </View>
     );
   }

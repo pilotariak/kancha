@@ -13,12 +13,13 @@ const LINE_OVERHANG = 5;
 const HATCH_GAP = 6;
 
 // The drawing repeats the label of the gauge: screen readers read the label only.
-const HIDDEN = Platform.OS === "web"
-  ? { "aria-hidden": true as const }
-  : {
-    accessibilityElementsHidden: true,
-    importantForAccessibility: "no-hide-descendants" as const,
-  };
+const HIDDEN =
+  Platform.OS === "web"
+    ? { "aria-hidden": true as const }
+    : {
+        accessibilityElementsHidden: true,
+        importantForAccessibility: "no-hide-descendants" as const,
+      };
 
 /**
  * The gauge of a session (#157): OK answers solid green, Dispo answers hatched amber, the
@@ -28,15 +29,19 @@ const HIDDEN = Platform.OS === "web"
  * The bar is drawn in pixels once its width is known, so the hatching keeps its 45° on every
  * width; react-native-svg draws plain lines the same way on iOS, Android and the web.
  */
-export function SessionGauge(
-  { ok, dispo, minPlayers, places, testID }: {
-    ok: number;
-    dispo: number;
-    minPlayers: number;
-    places: number;
-    testID?: string;
-  },
-) {
+export function SessionGauge({
+  ok,
+  dispo,
+  minPlayers,
+  places,
+  testID,
+}: {
+  ok: number;
+  dispo: number;
+  minPlayers: number;
+  places: number;
+  testID?: string;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -44,9 +49,10 @@ export function SessionGauge(
   const model = gauge({ ok, dispo, minPlayers, places });
   const x = (fraction: number) => fraction * width;
   // The label of the minimum hangs from its line, toward the middle of the bar.
-  const minLabelSide = model.minAt > 0.5
-    ? { right: Math.max(0, width - x(model.minAt) - 1) }
-    : { left: Math.max(0, x(model.minAt) - 1) };
+  const minLabelSide =
+    model.minAt > 0.5
+      ? { right: Math.max(0, width - x(model.minAt) - 1) }
+      : { left: Math.max(0, x(model.minAt) - 1) };
 
   return (
     <View

@@ -47,8 +47,7 @@ export const playersApi = {
    * The team's other players don't have to match.
    */
   rankingsByName: (name: string): Promise<TeamRanking[]> =>
-    graphqlRequest<{ playerRankings: TeamRanking[] }, { name: string }>(
-      PLAYER_RANKINGS_BY_NAME,
-      { name },
-    ).then((d) => d.playerRankings),
+    graphqlRequest<{ playerRankings: TeamRanking[] }, { name: string }>(PLAYER_RANKINGS_BY_NAME, {
+      name,
+    }).then((d) => d.playerRankings),
 };

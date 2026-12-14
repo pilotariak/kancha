@@ -76,7 +76,10 @@ const round = (overrides: Partial<Record<string, Match>> = {}): Match[] =>
 describe("groupByPool", () => {
   it("finds the pools from who played whom, not from the match number", () => {
     const result = pools(round());
-    expect(result?.map((p) => [p.key, p.number])).toEqual([["pool-1", 1], ["pool-2", 2]]);
+    expect(result?.map((p) => [p.key, p.number])).toEqual([
+      ["pool-1", 1],
+      ["pool-2", 2],
+    ]);
     expect(ids(result)).toEqual([
       ["P 1", "P 2", "P 3", "P 4", "P 5", "P 6"],
       ["P 7", "P 8", "P 9", "P 10", "P 11", "P 12"],
@@ -84,10 +87,12 @@ describe("groupByPool", () => {
   });
 
   it("orders the matches of a pool by date, the matches whose date is to come last", () => {
-    const result = pools(round({
-      "P 1": match("P 1", undefined, libourne1, haillan, { scores: undefined }),
-      "P 5": match("P 5", "04/01/2026", lege, cestas1),
-    }));
+    const result = pools(
+      round({
+        "P 1": match("P 1", undefined, libourne1, haillan, { scores: undefined }),
+        "P 5": match("P 5", "04/01/2026", lege, cestas1),
+      }),
+    );
     expect(ids(result)?.[0]).toEqual(["P 5", "P 2", "P 3", "P 4", "P 6", "P 1"]);
   });
 
@@ -105,26 +110,34 @@ describe("groupByPool", () => {
   });
 
   it("marks a pool that plays today", () => {
-    const result = pools(round({
-      "P 12": match("P 12", "20/11/2026", cestas2, boienne, { scores: undefined }),
-    }));
+    const result = pools(
+      round({
+        "P 12": match("P 12", "20/11/2026", cestas2, boienne, { scores: undefined }),
+      }),
+    );
     expect(result?.map((p) => p.today)).toEqual([false, true]);
     expect(result?.map((p) => p.open)).toEqual([true, true]);
   });
 
   it("places a match without lineups by a club that plays in one pool only", () => {
     // Cestas has a team in each pool, Boienne plays in the second only.
-    const result = pools(round({
-      "P 12": match("P 12", "22/02/2026", cestas2, boienne, { lineups: false }),
-    }));
+    const result = pools(
+      round({
+        "P 12": match("P 12", "22/02/2026", cestas2, boienne, { lineups: false }),
+      }),
+    );
     expect(ids(result)?.[1]).toContain("P 12");
   });
 
   it("keeps the days when a match without lineups could be in either pool", () => {
     // Libourne and Cestas both have a team in each pool.
-    expect(pools(round({
-      "P 10": match("P 10", "01/02/2026", libourne2, cestas2, { lineups: false }),
-    }))).toBeNull();
+    expect(
+      pools(
+        round({
+          "P 10": match("P 10", "01/02/2026", libourne2, cestas2, { lineups: false }),
+        }),
+      ),
+    ).toBeNull();
   });
 
   it("keeps the days when the matches form a single pool", () => {
@@ -227,7 +240,10 @@ const ctpbPhases = (): Match[] => [
 describe("groupByPool with the pools from Frontis", () => {
   it("reads the pool of every match", () => {
     const result = pools(lcapbRound());
-    expect(keys(result)).toEqual([["pool-1", null, 1], ["pool-2", null, 2]]);
+    expect(keys(result)).toEqual([
+      ["pool-1", null, 1],
+      ["pool-2", null, 2],
+    ]);
     expect(ids(result)).toEqual([
       ["10170", "10171", "10172", "10173", "10174", "10175"],
       ["10176", "10177", "10178", "10179", "10180", "10181"],
@@ -247,8 +263,14 @@ describe("groupByPool with the pools from Frontis", () => {
       row("3464", "P 14", "28/09/2025", "12/10", t137.uhaldean, t137.noizbait2, 5, 2),
       row("3465", "P 15", "28/09/2025", "12/11", t137.noizbait2, t137.goizeko, 5, 2),
     ]);
-    expect(keys(result)).toEqual([["pool-4", null, 4], ["pool-5", null, 5]]);
-    expect(ids(result)).toEqual([["3460", "3461", "3462"], ["3463", "3464", "3465"]]);
+    expect(keys(result)).toEqual([
+      ["pool-4", null, 4],
+      ["pool-5", null, 5],
+    ]);
+    expect(ids(result)).toEqual([
+      ["3460", "3461", "3462"],
+      ["3463", "3464", "3465"],
+    ]);
   });
 
   it("splits the round by pool phase, then by pool", () => {
@@ -275,7 +297,10 @@ describe("groupByPool with the pools from Frontis", () => {
     // P 12 as Frontis stored it before it read the pools.
     const mixed = pools(lcapbRound((n) => (n === 12 ? null : n <= 6 ? 1 : 2)));
     const inferred = pools(lcapbRound(() => null));
-    expect(keys(mixed)).toEqual([["pool-1", null, 1], ["pool-2", null, 2]]);
+    expect(keys(mixed)).toEqual([
+      ["pool-1", null, 1],
+      ["pool-2", null, 2],
+    ]);
     expect(keys(mixed)).toEqual(keys(inferred));
     expect(ids(mixed)).toEqual(ids(inferred));
   });
@@ -310,12 +335,21 @@ describe("groupByPool with the pools from Frontis", () => {
     ];
 
     const result = pools(round((n) => n));
-    expect(keys(result)).toEqual([["pool-1", null, 1], ["pool-2", null, 2]]);
-    expect(ids(result)).toEqual([["170", "172", "174"], ["171", "173", "175"]]);
+    expect(keys(result)).toEqual([
+      ["pool-1", null, 1],
+      ["pool-2", null, 2],
+    ]);
+    expect(ids(result)).toEqual([
+      ["170", "172", "174"],
+      ["171", "173", "175"],
+    ]);
 
     // Were Result.pool to disagree with the phase, the pools would follow Result.pool.
     const swapped = pools(round((n) => 3 - n));
-    expect(ids(swapped)).toEqual([["171", "173", "175"], ["170", "172", "174"]]);
+    expect(ids(swapped)).toEqual([
+      ["171", "173", "175"],
+      ["170", "172", "174"],
+    ]);
   });
 
   it("keeps the inference without pools, though it mixes the pool phases", () => {

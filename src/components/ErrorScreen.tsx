@@ -22,22 +22,19 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <View style={styles.root}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title} accessibilityRole="header">
           {t("error.title")}
         </Text>
         <Text style={styles.subtitle}>{t("error.subtitle")}</Text>
 
-        {__DEV__ && error?.message
-          ? (
-            <View style={styles.detailBox}>
-              <Text style={styles.detailText} selectable>{error.message}</Text>
-            </View>
-          )
-          : null}
+        {__DEV__ && error?.message ? (
+          <View style={styles.detailBox}>
+            <Text style={styles.detailText} selectable>
+              {error.message}
+            </Text>
+          </View>
+        ) : null}
 
         <Pressable
           style={({ pressed }) => [styles.retryBtn, pressed && styles.retryBtnPressed]}

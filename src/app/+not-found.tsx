@@ -11,7 +11,9 @@ export default function NotFoundScreen() {
     <>
       <Stack.Screen options={{ title: "Not found" }} />
       <View style={styles.container}>
-        <Text style={styles.title} accessibilityRole="header">This court does not exist.</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          This court does not exist.
+        </Text>
         <Text style={styles.subtitle}>
           The page you requested could not be found inside Kancha.
         </Text>

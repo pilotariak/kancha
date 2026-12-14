@@ -73,40 +73,49 @@ describe("matchesName", () => {
 
 describe("findPlayers", () => {
   it("keeps only the matching players, not their team-mates", () => {
-    const players = findPlayers([
-      team("1", {
-        players: [
-          { licence: "000101", name: "ETXEBERRI Ane" },
-          { licence: "000202", name: "IRIGOIEN Mikel" },
-        ],
-      }),
-    ], "etxeberri");
+    const players = findPlayers(
+      [
+        team("1", {
+          players: [
+            { licence: "000101", name: "ETXEBERRI Ane" },
+            { licence: "000202", name: "IRIGOIEN Mikel" },
+          ],
+        }),
+      ],
+      "etxeberri",
+    );
     expect(players).toEqual([
       { licence: "000101", name: "ETXEBERRI Ane", club: { id: "1", name: "Club 1" } },
     ]);
   });
 
   it("lists a player once, with the club of their most recent ranking", () => {
-    const players = findPlayers([
-      team("2", { players: [{ licence: "000101", name: null }] }),
-      team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] }),
-      team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] }),
-    ], "ane");
+    const players = findPlayers(
+      [
+        team("2", { players: [{ licence: "000101", name: null }] }),
+        team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] }),
+        team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] }),
+      ],
+      "ane",
+    );
     expect(players).toEqual([
       { licence: "000101", name: "ETXEBERRI Ane", club: { id: "2", name: "Club 2" } },
     ]);
   });
 
   it("keeps players who share a name apart by licence, sorted by name", () => {
-    const players = findPlayers([
-      team("1", {
-        players: [
-          { licence: "000303", name: "ETXEBERRI Mikel" },
-          { licence: "000101", name: " ETXEBERRI Ane " },
-        ],
-      }),
-      team("2", { players: [{ licence: "000404", name: "ÉTXEBERRI Ane" }] }),
-    ], "etxeberri");
+    const players = findPlayers(
+      [
+        team("1", {
+          players: [
+            { licence: "000303", name: "ETXEBERRI Mikel" },
+            { licence: "000101", name: " ETXEBERRI Ane " },
+          ],
+        }),
+        team("2", { players: [{ licence: "000404", name: "ÉTXEBERRI Ane" }] }),
+      ],
+      "etxeberri",
+    );
     expect(players.map((p) => [p.licence, p.name])).toEqual([
       ["000101", "ETXEBERRI Ane"],
       ["000404", "ÉTXEBERRI Ane"],
@@ -115,16 +124,25 @@ describe("findPlayers", () => {
   });
 
   it("skips players with no name", () => {
-    const players = findPlayers([
-      team("1", { players: [{ licence: "000101", name: null }, { licence: "000202", name: " " }] }),
-    ], "ane");
+    const players = findPlayers(
+      [
+        team("1", {
+          players: [
+            { licence: "000101", name: null },
+            { licence: "000202", name: " " },
+          ],
+        }),
+      ],
+      "ane",
+    );
     expect(players).toEqual([]);
   });
 
   it("finds nobody for a query with no searchable word", () => {
-    const players = findPlayers([
-      team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] }),
-    ], "a");
+    const players = findPlayers(
+      [team("1", { players: [{ licence: "000101", name: "ETXEBERRI Ane" }] })],
+      "a",
+    );
     expect(players).toEqual([]);
   });
 });

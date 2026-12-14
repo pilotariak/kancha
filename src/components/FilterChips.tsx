@@ -40,9 +40,15 @@ export function FilterChips(props: FilterChipsProps) {
   return <ChipRow key={props.options.map((o) => o.id).join(",")} {...props} />;
 }
 
-function ChipRow(
-  { options, value, onChange, accessibilityLabel, wrap, bleed = "both", testID }: FilterChipsProps,
-) {
+function ChipRow({
+  options,
+  value,
+  onChange,
+  accessibilityLabel,
+  wrap,
+  bleed = "both",
+  testID,
+}: FilterChipsProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const interaction = useInteractionStyles();
@@ -78,11 +84,15 @@ function ChipRow(
           showsFocusRing(state) && interaction.focusRing,
         ]}
         onPress={() => onChange(option.id)}
-        onLayout={wrap ? undefined : (e) => {
-          if (!selected) return;
-          selectedLayout.current = e.nativeEvent.layout;
-          reveal();
-        }}
+        onLayout={
+          wrap
+            ? undefined
+            : (e) => {
+                if (!selected) return;
+                selectedLayout.current = e.nativeEvent.layout;
+                reveal();
+              }
+        }
         hitSlop={{ top: 5, bottom: 5 }}
         accessibilityRole="radio"
         aria-checked={selected}
@@ -142,18 +152,16 @@ function ChipRow(
       >
         {chips}
       </ScrollView>
-      {hasMore
-        ? (
-          <LinearGradient
-            pointerEvents="none"
-            // An 8-digit hex keeps the cream hue: "transparent" fades through gray on web.
-            colors={[`${colors.cream}00`, colors.cream]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.fade}
-          />
-        )
-        : null}
+      {hasMore ? (
+        <LinearGradient
+          pointerEvents="none"
+          // An 8-digit hex keeps the cream hue: "transparent" fades through gray on web.
+          colors={[`${colors.cream}00`, colors.cream]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.fade}
+        />
+      ) : null}
     </View>
   );
 }
