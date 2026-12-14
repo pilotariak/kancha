@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.10.0](https://github.com/pilotariak/kancha/compare/v0.9.0...v0.10.0) (2026-12-14)
+
+
+### 🚀 Features
+
+* **android:** raise minSdkVersion to 29 for TLS 1.3 ([#188](https://github.com/pilotariak/kancha/issues/188)) ([bc7ba50](https://github.com/pilotariak/kancha/commit/bc7ba508592a177318983deed7cf5f8b455db273)), closes [#177](https://github.com/pilotariak/kancha/issues/177)
+* **club:** show club names in mixed case ([#186](https://github.com/pilotariak/kancha/issues/186)) ([5b6416e](https://github.com/pilotariak/kancha/commit/5b6416e3f00a076e9d09acb8e8346214420f8740)), closes [#183](https://github.com/pilotariak/kancha/issues/183)
+* **details:** pick the category from a select field ([#175](https://github.com/pilotariak/kancha/issues/175)) ([51fdb50](https://github.com/pilotariak/kancha/commit/51fdb5021d67898ee462aa8f998e3c2594db7781))
+* **details:** read the pool of each match from Frontis ([#168](https://github.com/pilotariak/kancha/issues/168)) ([c413126](https://github.com/pilotariak/kancha/commit/c413126ee05bdfc324b789a70e41c0eb0b6e40a7))
+* **details:** show the bracket first and list knockout matches ([#184](https://github.com/pilotariak/kancha/issues/184)) ([4fed695](https://github.com/pilotariak/kancha/commit/4fed69584f82f6e6daf469bf84b72a98fbe09e06)), closes [#178](https://github.com/pilotariak/kancha/issues/178) [#179](https://github.com/pilotariak/kancha/issues/179) [#180](https://github.com/pilotariak/kancha/issues/180) [#181](https://github.com/pilotariak/kancha/issues/181)
+* **icon:** replace the K and pelota logo with Errebote ([#170](https://github.com/pilotariak/kancha/issues/170)) ([5ef3d91](https://github.com/pilotariak/kancha/commit/5ef3d9165a6629cd5e6220263412cdab0ea0f98e)), closes [#169](https://github.com/pilotariak/kancha/issues/169)
+* **league:** enable the ffpb league and read its round names ([#174](https://github.com/pilotariak/kancha/issues/174)) ([02f0a66](https://github.com/pilotariak/kancha/commit/02f0a66ba82d0b9140c3f929390de4811943bd14)), closes [#173](https://github.com/pilotariak/kancha/issues/173)
+* **players:** redesign the player page with matches and honours ([#161](https://github.com/pilotariak/kancha/issues/161)) ([63a72a0](https://github.com/pilotariak/kancha/commit/63a72a05f4418becc5e6ef0daf2987cdf95957c8))
+* **slot:** connect the slot wizard and the Créneaux list to pik ([#163](https://github.com/pilotariak/kancha/issues/163)) ([357581c](https://github.com/pilotariak/kancha/commit/357581c95c5f33228e65a4d29dadd1375d371b98)), closes [#155](https://github.com/pilotariak/kancha/issues/155)
+* **slot:** join a slot from an invite link, without an account ([#164](https://github.com/pilotariak/kancha/issues/164)) ([b9b300f](https://github.com/pilotariak/kancha/commit/b9b300ffab424acdacb9ccee3cb2b40d15bc11ad)), closes [#158](https://github.com/pilotariak/kancha/issues/158)
+* **slot:** keep the Créneaux tab hidden for now ([#166](https://github.com/pilotariak/kancha/issues/166)) ([df7df16](https://github.com/pilotariak/kancha/commit/df7df1678e7d54c5358ec2ee8021627e27c23739))
+* **slot:** use UUID v7 slot ids in test fixtures ([#171](https://github.com/pilotariak/kancha/issues/171)) ([19c1c54](https://github.com/pilotariak/kancha/commit/19c1c548ac5f19f230347e80b0705e985b414359))
+
+
+### 🐛 Bug Fixes
+
+* **about:** describe the app accurately in the tagline ([#185](https://github.com/pilotariak/kancha/issues/185)) ([4c07398](https://github.com/pilotariak/kancha/commit/4c07398d4daf64afb181f1e992c06300bd37fa35)), closes [#182](https://github.com/pilotariak/kancha/issues/182)
+
+
+### 🚨 Maintenance
+
+* **format:** replace dprint with oxfmt, taplo and rumdl ([#187](https://github.com/pilotariak/kancha/issues/187)) ([161574a](https://github.com/pilotariak/kancha/commit/161574a7600a47394a1d61073c5d90275472e0c7))
+
+
+### 📚 Documentation
+
+* **adr:** record the slots service decisions ([#154](https://github.com/pilotariak/kancha/issues/154)) ([e08b07c](https://github.com/pilotariak/kancha/commit/e08b07c32d6e23bfcaeecfc4aff6dbd1457b0a32))
+
 ## [0.9.0](https://github.com/pilotariak/kancha/compare/v0.8.0...v0.9.0) (2026-11-22)
 
 
