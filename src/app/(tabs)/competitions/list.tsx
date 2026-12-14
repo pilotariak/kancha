@@ -25,6 +25,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { SpecialtyLabel } from "@/components/SpecialtyLabel";
 import type { Palette } from "@/constants/colors";
 import { LEAGUES } from "@/constants/leagues";
+import { displayClubName } from "@/features/clubs/clubName";
 import {
   formatSeason,
   groupBySeason,
@@ -120,7 +121,7 @@ function FollowedSection({ leagueId, columns }: { leagueId: string | null; colum
             href={clubHref(club.id)}
             icon={Shield}
             kind={t("club.eyebrow")}
-            title={club.name}
+            title={displayClubName(club.name)}
             hint={t("club.open_hint")}
             testID={`followed-club-${club.id}`}
           />

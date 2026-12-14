@@ -25,6 +25,7 @@ import {
   matchesByDate,
   seasonSummary,
 } from "@/features/clubs/club";
+import { displayClubName } from "@/features/clubs/clubName";
 import { formatMatchDate } from "@/features/competitions/matchDate";
 import { matchPhaseLabel } from "@/features/competitions/matchPhase";
 import { formatSeason, groupBySeason, parseSeason } from "@/features/competitions/seasons";
@@ -346,13 +347,13 @@ export default function ClubScreen() {
         <ScreenHeader
           backLabel={t("common.back")}
           eyebrow={t("club.eyebrow")}
-          title={club?.name ?? t("club.title")}
+          title={club ? displayClubName(club.name) : t("club.title")}
           loading={clubPending}
           action={club
             ? (
               <FollowButton
                 favourite={{ kind: "club", id: club.id, name: club.name }}
-                name={club.name}
+                name={displayClubName(club.name)}
                 testID="club-follow"
               />
             )
