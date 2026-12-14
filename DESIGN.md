@@ -1463,8 +1463,14 @@ season, from its results alone. Frontis `results(clubId, competitionId)` returns
 club in a competition; the summaries are pure functions in `src/features/clubs/club.ts`.
 
 ```
-Header:       the red band (§ Screen Header): back link, eyebrow "Club", the club's name as
-              Frontis spells it ("AMIS DE LA PEL.BASQUE-LE HAILLAN"); a spinner while it loads.
+Header:       the red band (§ Screen Header): back link, eyebrow "Club", the club's name in
+              mixed case (`displayClubName`, `src/features/clubs/clubName.ts`): Frontis spells
+              it "AMIS DE LA PEL.BASQUE-LE HAILLAN", the title reads "Amis de la Pel. Basque –
+              Le Haillan", on two lines at 390px. Initial capitals, particles in lower case
+              (de, du, des, la, le, et, d'), acronyms and initials kept (US, CA, AS, PTT,
+              U.S.), a dash between two names as a spaced en dash; a name already in mixed
+              case is left as it is. For display only: the stored name, the search, the follow
+              key and the small club lines keep Frontis' spelling. A spinner while it loads.
               The follow button (§ Follow — button) in the back link's row once the name loads
 Season:       a SelectField ("Saison"), the seasons of the competitions list (`groupBySeason`),
               the current season first and chosen by default. The choice goes to the URL
@@ -1719,7 +1725,8 @@ Cards:         the icon card (§ Cards — Icon Card) in the card grid, one cell
                Shield (club), User (player), Trophy (category)
 Kind:          above the title, #7A7A7A (muted) 11px weight 800 uppercase, +0.8px tracking:
                "Club", "Joueur", "Catégorie"; 4px between the lines
-Title:         #141414 (ink) 16px weight 800, line-height 21px: the club's name, the player's
+Title:         #141414 (ink) 16px weight 800, line-height 21px: the club's name in mixed case
+               (`displayClubName`, § Club page; the saved name stays as Frontis spells it), the player's
                name ("Licence 066629" without one), or the category's specialty as a
                SpecialtyLabel, with its pictograms
 Meta:          #7A7A7A 13px: "Licence 066629" under a player's name; "1ère Série · Championnat
