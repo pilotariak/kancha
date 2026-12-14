@@ -7,7 +7,7 @@
 
 meta:
   name: "Kancha Mobile App"
-  description: "Pelota basque tournament manager — warm cream canvas, Basque red identity, card-based clarity."
+  description: "Basque pelota results and scores — warm cream canvas, Basque red identity, card-based clarity."
   platform: "native"
   colorScheme: "light"
   # cssExtras — non-schema token values generated into src/constants/colors.ts.
@@ -286,7 +286,7 @@ components:
 
 # Design System — Kancha Mobile App
 
-> Pelota basque tournament manager. Warm cream canvas, Basque red identity, card-based clarity.
+> Basque pelota results and scores. Warm cream canvas, Basque red identity, card-based clarity.
 
 ---
 
