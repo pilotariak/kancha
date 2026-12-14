@@ -12,19 +12,9 @@ import type { Palette } from "@/constants/colors";
 import { useFieldFocus } from "@/hooks/use-interaction-styles";
 import { useTheme, useThemedStyles } from "@/hooks/use-theme";
 
-const disciplines = [
-  "Main nue",
-  "Chistera",
-  "Pala",
-  "Rebot",
-  "Grand chistera",
-] as const;
+const disciplines = ["Main nue", "Chistera", "Pala", "Rebot", "Grand chistera"] as const;
 const categories = ["Senior", "Junior", "Veteran", "Women"] as const;
-const formats = [
-  "Pools + bracket",
-  "Straight knockout",
-  "Round robin",
-] as const;
+const formats = ["Pools + bracket", "Straight knockout", "Round robin"] as const;
 
 export default function NewCompetitionScreen() {
   const { t } = useTranslation();
@@ -58,7 +48,7 @@ export default function NewCompetitionScreen() {
   );
 
   const goNext = () => {
-    setCurrentStep((value) => value < stepTitles.length - 1 ? value + 1 : value);
+    setCurrentStep((value) => (value < stepTitles.length - 1 ? value + 1 : value));
   };
 
   return (
@@ -70,10 +60,7 @@ export default function NewCompetitionScreen() {
         showsVerticalScrollIndicator={false}
         testID="new-competition-screen"
       >
-        <ScreenHeader
-          title={t("new_competition.title")}
-          subtitle={t("new_competition.subtitle")}
-        />
+        <ScreenHeader title={t("new_competition.title")} subtitle={t("new_competition.subtitle")} />
 
         <View style={styles.body}>
           <View style={styles.stepsRow}>
@@ -97,10 +84,7 @@ export default function NewCompetitionScreen() {
                   </Text>
                 </View>
                 <Text
-                  style={[
-                    styles.stepLabel,
-                    index === currentStep ? styles.stepLabelActive : null,
-                  ]}
+                  style={[styles.stepLabel, index === currentStep ? styles.stepLabelActive : null]}
                 >
                   {step}
                 </Text>
@@ -148,17 +132,9 @@ export default function NewCompetitionScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={item}
                 >
-                  <View
-                    style={[
-                      styles.chip,
-                      item === discipline ? styles.chipActive : null,
-                    ]}
-                  >
+                  <View style={[styles.chip, item === discipline ? styles.chipActive : null]}>
                     <Text
-                      style={[
-                        styles.chipText,
-                        item === discipline ? styles.chipTextActive : null,
-                      ]}
+                      style={[styles.chipText, item === discipline ? styles.chipTextActive : null]}
                     >
                       {item}
                     </Text>
@@ -176,17 +152,9 @@ export default function NewCompetitionScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={item}
                 >
-                  <View
-                    style={[
-                      styles.chip,
-                      item === category ? styles.chipActive : null,
-                    ]}
-                  >
+                  <View style={[styles.chip, item === category ? styles.chipActive : null]}>
                     <Text
-                      style={[
-                        styles.chipText,
-                        item === category ? styles.chipTextActive : null,
-                      ]}
+                      style={[styles.chipText, item === category ? styles.chipTextActive : null]}
                     >
                       {item}
                     </Text>
@@ -204,18 +172,8 @@ export default function NewCompetitionScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={item}
                 >
-                  <View
-                    style={[
-                      styles.chip,
-                      item === format ? styles.chipActiveDark : null,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        item === format ? styles.chipTextDark : null,
-                      ]}
-                    >
+                  <View style={[styles.chip, item === format ? styles.chipActiveDark : null]}>
+                    <Text style={[styles.chipText, item === format ? styles.chipTextDark : null]}>
                       {item}
                     </Text>
                   </View>

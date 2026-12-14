@@ -81,56 +81,52 @@ export default function SessionScreen() {
     <SlotPage
       eyebrow={slot.data?.name ?? t("slot.session_screen.eyebrow")}
       title={day ? capitalize(formatLongDate(t, names, day), locale) : t("tabs.slot")}
-      subtitle={schedule && slot.data
-        ? [
-          schedule.time_to ? `${schedule.time_from}–${schedule.time_to}` : schedule.time_from,
-          slot.data.venue,
-        ].join(" · ")
-        : undefined}
+      subtitle={
+        schedule && slot.data
+          ? [
+              schedule.time_to ? `${schedule.time_from}–${schedule.time_to}` : schedule.time_from,
+              slot.data.venue,
+            ].join(" · ")
+          : undefined
+      }
       backLabel={t("tabs.slot")}
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/slot"))}
       testID="session-screen"
     >
-      {!slotId || !date || !day
-        ? (
-          <SlotNotice testID="session-invalid">
-            {t("slot.session_screen.invalid", { tab: t("tabs.slot") })}
-          </SlotNotice>
-        )
-        : failed
-        ? (
-          <SlotErrorBox
-            title={t("slot.session_screen.load_error")}
-            error={failed.error}
-            onRetry={() => {
-              if (slot.isError) void slot.refetch();
-              if (session.isError) void session.refetch();
-            }}
-            retrying={slot.isRefetching || session.isRefetching}
-          />
-        )
-        : !slot.data || !session.data
-        ? <Centered label={t("common.loading")} />
-        : (
-          <SessionBody
-            slot={slot.data}
-            session={session.data}
-            day={day}
-            names={names}
-          />
-        )}
+      {!slotId || !date || !day ? (
+        <SlotNotice testID="session-invalid">
+          {t("slot.session_screen.invalid", { tab: t("tabs.slot") })}
+        </SlotNotice>
+      ) : failed ? (
+        <SlotErrorBox
+          title={t("slot.session_screen.load_error")}
+          error={failed.error}
+          onRetry={() => {
+            if (slot.isError) void slot.refetch();
+            if (session.isError) void session.refetch();
+          }}
+          retrying={slot.isRefetching || session.isRefetching}
+        />
+      ) : !slot.data || !session.data ? (
+        <Centered label={t("common.loading")} />
+      ) : (
+        <SessionBody slot={slot.data} session={session.data} day={day} names={names} />
+      )}
     </SlotPage>
   );
 }
 
-function SessionBody(
-  { slot, session, day, names }: {
-    slot: SlotDetail;
-    session: SessionDetail;
-    day: CivilDate;
-    names: DateNames;
-  },
-) {
+function SessionBody({
+  slot,
+  session,
+  day,
+  names,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  day: CivilDate;
+  names: DateNames;
+}) {
   const organizer = slot.me.role === "organizer";
   const actions = sessionActions(session, organizer, new Date());
   return (
@@ -156,14 +152,17 @@ function SessionBody(
 
 // ── The state and the gauge ───────────────────────────────────────────────────
 
-function StateCard(
-  { slot, session, day, names }: {
-    slot: SlotDetail;
-    session: SessionDetail;
-    day: CivilDate;
-    names: DateNames;
-  },
-) {
+function StateCard({
+  slot,
+  session,
+  day,
+  names,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  day: CivilDate;
+  names: DateNames;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const { colors } = useTheme();
@@ -180,10 +179,7 @@ function StateCard(
   return (
     <SlotCardBox>
       <View style={styles.stateHead}>
-        <Text
-          style={[styles.when, session.cancelled ? styles.struck : null]}
-          testID="session-when"
-        >
+        <Text style={[styles.when, session.cancelled ? styles.struck : null]} testID="session-when">
           {`${capitalize(formatDay(t, names, day), locale)} · ${slot.schedule.time_from}`}
         </Text>
         <View testID="session-state" aria-live="polite">
@@ -203,7 +199,9 @@ function StateCard(
         places={session.places}
         testID="session-gauge"
       />
-      <Text style={styles.sentence} testID="session-sentence">{sentence}</Text>
+      <Text style={styles.sentence} testID="session-sentence">
+        {sentence}
+      </Text>
 
       {!!session.note && <Paragraph>{session.note}</Paragraph>}
 
@@ -238,17 +236,22 @@ const STATUS_LABELS: Record<AnswerStatus, string> = {
  * OK, Dispo and KO as three buttons, the current answer pressed. After the deadline only KO
  * stays, as pik takes no other answer then.
  */
-function AnswerButtons(
-  { current, choice, onAnswer, compact, label, testID }: {
-    current: AnswerStatus | null;
-    choice: AnswerChoice;
-    onAnswer: (status: AnswerStatus) => void;
-    compact?: boolean;
-    /** The group's name for screen readers. */
-    label: string;
-    testID: string;
-  },
-) {
+function AnswerButtons({
+  current,
+  choice,
+  onAnswer,
+  compact,
+  label,
+  testID,
+}: {
+  current: AnswerStatus | null;
+  choice: AnswerChoice;
+  onAnswer: (status: AnswerStatus) => void;
+  compact?: boolean;
+  /** The group's name for screen readers. */
+  label: string;
+  testID: string;
+}) {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   const interaction = useInteractionStyles();
@@ -299,38 +302,42 @@ function AnswerButtons(
   );
 }
 
-function MyAnswerCard(
-  { slot, session, choice }: { slot: SlotDetail; session: SessionDetail; choice: AnswerChoice },
-) {
+function MyAnswerCard({
+  slot,
+  session,
+  choice,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  choice: AnswerChoice;
+}) {
   const { t } = useTranslation();
   const answer = useAnswerSession(slot.id, session.date);
   return (
     <SlotCardBox>
       <SectionTitle>{t("slot.my_answer.label")}</SectionTitle>
-      {choice === "none"
-        ? (
-          <SlotNotice testID="session-answers-closed">
-            {t("slot.session_screen.cancelled_notice")}
-          </SlotNotice>
-        )
-        : (
-          <>
-            <AnswerButtons
-              current={session.my_answer ?? null}
-              choice={choice}
-              label={t("slot.my_answer.label")}
-              onAnswer={(status) => answer.mutate({ status, memberId: slot.me.member_id })}
-              testID="session-answer"
-            />
-            <Paragraph>
-              {t(
-                choice === "ko_only"
-                  ? "slot.session_screen.ko_only"
-                  : "slot.session_screen.answer_hint",
-              )}
-            </Paragraph>
-          </>
-        )}
+      {choice === "none" ? (
+        <SlotNotice testID="session-answers-closed">
+          {t("slot.session_screen.cancelled_notice")}
+        </SlotNotice>
+      ) : (
+        <>
+          <AnswerButtons
+            current={session.my_answer ?? null}
+            choice={choice}
+            label={t("slot.my_answer.label")}
+            onAnswer={(status) => answer.mutate({ status, memberId: slot.me.member_id })}
+            testID="session-answer"
+          />
+          <Paragraph>
+            {t(
+              choice === "ko_only"
+                ? "slot.session_screen.ko_only"
+                : "slot.session_screen.answer_hint",
+            )}
+          </Paragraph>
+        </>
+      )}
       {!!answer.error && (
         <SlotErrorBox title={t("slot.session_screen.answer_error")} error={answer.error} />
       )}
@@ -343,14 +350,17 @@ const GROUP_TITLES: Record<AnswerGroupKey, string> = {
   none: "slot.session_screen.no_answer",
 };
 
-function AnswersCard(
-  { slot, session, organizer, choice }: {
-    slot: SlotDetail;
-    session: SessionDetail;
-    organizer: boolean;
-    choice: AnswerChoice;
-  },
-) {
+function AnswersCard({
+  slot,
+  session,
+  organizer,
+  choice,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  organizer: boolean;
+  choice: AnswerChoice;
+}) {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   const groups = answerGroups(session);
@@ -359,7 +369,8 @@ function AnswersCard(
     slot.members.filter((member) => !member.claimed).map((member) => member.id),
   );
   const answersFor = organizer && choice !== "none";
-  const offersAnswerFor = answersFor
+  const offersAnswerFor =
+    answersFor
     && groups.some((group) => group.members.some((member) => unclaimed.has(member.memberId)));
   // One mutation for every member, held here: an answer moves its row to another group, which
   // mounts it anew, and the error of a refused answer must outlive that.
@@ -381,9 +392,10 @@ function AnswersCard(
               {`${t(GROUP_TITLES[group.key])} · ${group.members.length}`}
             </Text>
           </View>
-          {group.members.length === 0
-            ? <Text style={styles.nobody}>{t("slot.session_screen.nobody")}</Text>
-            : group.members.map((member) => (
+          {group.members.length === 0 ? (
+            <Text style={styles.nobody}>{t("slot.session_screen.nobody")}</Text>
+          ) : (
+            group.members.map((member) => (
               <MemberAnswer
                 key={member.memberId}
                 memberId={member.memberId}
@@ -391,11 +403,14 @@ function AnswersCard(
                 me={member.me}
                 current={group.key === "none" ? null : group.key}
                 choice={choice}
-                onAnswerFor={answersFor && unclaimed.has(member.memberId)
-                  ? (status) => answerFor.mutate({ status, memberId: member.memberId })
-                  : null}
+                onAnswerFor={
+                  answersFor && unclaimed.has(member.memberId)
+                    ? (status) => answerFor.mutate({ status, memberId: member.memberId })
+                    : null
+                }
               />
-            ))}
+            ))
+          )}
         </View>
       ))}
       {failedName !== null && (
@@ -408,17 +423,22 @@ function AnswersCard(
   );
 }
 
-function MemberAnswer(
-  { memberId, name, me, current, choice, onAnswerFor }: {
-    memberId: string;
-    name: string;
-    me: boolean;
-    current: AnswerStatus | null;
-    choice: AnswerChoice;
-    /** An organizer's answer for a member who never picked their name; null for others. */
-    onAnswerFor: ((status: AnswerStatus) => void) | null;
-  },
-) {
+function MemberAnswer({
+  memberId,
+  name,
+  me,
+  current,
+  choice,
+  onAnswerFor,
+}: {
+  memberId: string;
+  name: string;
+  me: boolean;
+  current: AnswerStatus | null;
+  choice: AnswerChoice;
+  /** An organizer's answer for a member who never picked their name; null for others. */
+  onAnswerFor: ((status: AnswerStatus) => void) | null;
+}) {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   return (
@@ -448,32 +468,37 @@ function MemberAnswer(
 
 // ── Messages to the group chat ────────────────────────────────────────────────
 
-function ShareCard(
-  { slot, session, names, remind, notify }: {
-    slot: SlotDetail;
-    session: SessionDetail;
-    names: DateNames;
-    remind: boolean;
-    notify: boolean;
-  },
-) {
+function ShareCard({
+  slot,
+  session,
+  names,
+  remind,
+  notify,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  names: DateNames;
+  remind: boolean;
+  notify: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const sessions = useSlotSessionList(notify ? slot.id : null);
   const [copied, setCopied] = useState<"remind" | "notify" | null>(null);
 
   const share = async (kind: "remind" | "notify") => {
-    const message = kind === "remind"
-      ? reminderMessage(t, names, {
-        slotName: slot.name,
-        session,
-        inviteCode: slot.invite_code,
-      })
-      : outcomeMessage(t, names, {
-        slotName: slot.name,
-        session,
-        next: nextSession(sessions.data?.sessions ?? [], session.date),
-      });
+    const message =
+      kind === "remind"
+        ? reminderMessage(t, names, {
+            slotName: slot.name,
+            session,
+            inviteCode: slot.invite_code,
+          })
+        : outcomeMessage(t, names, {
+            slotName: slot.name,
+            session,
+            next: nextSession(sessions.data?.sessions ?? [], session.date),
+          });
     if (!message) return;
     // A browser without the share sheet copies the whole message instead.
     const outcome = await shareMessage({ message: message.text, url: message.url });
@@ -487,9 +512,11 @@ function ShareCard(
         <>
           <Paragraph>{t("slot.session_screen.remind_hint")}</Paragraph>
           <SlotButton
-            label={copied === "remind"
-              ? t("slot.session_screen.copied")
-              : t("slot.session_screen.remind")}
+            label={
+              copied === "remind"
+                ? t("slot.session_screen.copied")
+                : t("slot.session_screen.remind")
+            }
             icon={<BellRing color={colors.red} size={16} />}
             onPress={() => void share("remind")}
             testID="session-remind"
@@ -500,9 +527,11 @@ function ShareCard(
         <>
           <Paragraph>{t("slot.session_screen.notify_hint")}</Paragraph>
           <SlotButton
-            label={copied === "notify"
-              ? t("slot.session_screen.copied")
-              : t("slot.session_screen.notify")}
+            label={
+              copied === "notify"
+                ? t("slot.session_screen.copied")
+                : t("slot.session_screen.notify")
+            }
             icon={<Megaphone color={colors.red} size={16} />}
             // "Prochaine séance" comes from the slot's sessions: wait for them.
             busy={sessions.isPending}
@@ -517,9 +546,15 @@ function ShareCard(
 
 // ── Organizer actions ─────────────────────────────────────────────────────────
 
-function OrganizerCard(
-  { slot, session, cancelled }: { slot: SlotDetail; session: SessionDetail; cancelled: boolean },
-) {
+function OrganizerCard({
+  slot,
+  session,
+  cancelled,
+}: {
+  slot: SlotDetail;
+  session: SessionDetail;
+  cancelled: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const change = useSetSessionCancelled(slot.id, session.date);
@@ -531,42 +566,38 @@ function OrganizerCard(
       {!!change.error && (
         <SlotErrorBox title={t("slot.members_screen.action_error")} error={change.error} />
       )}
-      {cancelled
-        ? (
+      {cancelled ? (
+        <SlotButton
+          label={t("slot.session_screen.restore")}
+          icon={<Undo2 color={colors.red} size={16} />}
+          busy={change.isPending}
+          onPress={() => change.mutate(false)}
+          testID="session-restore"
+        />
+      ) : confirming ? (
+        <>
+          <Paragraph strong>{t("slot.session_screen.cancel_hint")}</Paragraph>
           <SlotButton
-            label={t("slot.session_screen.restore")}
-            icon={<Undo2 color={colors.red} size={16} />}
+            label={t("slot.session_screen.cancel_confirm")}
+            tone="primary"
             busy={change.isPending}
-            onPress={() => change.mutate(false)}
-            testID="session-restore"
+            onPress={() => change.mutate(true, { onSettled: () => setConfirming(false) })}
+            testID="session-cancel-confirm"
           />
-        )
-        : confirming
-        ? (
-          <>
-            <Paragraph strong>{t("slot.session_screen.cancel_hint")}</Paragraph>
-            <SlotButton
-              label={t("slot.session_screen.cancel_confirm")}
-              tone="primary"
-              busy={change.isPending}
-              onPress={() => change.mutate(true, { onSettled: () => setConfirming(false) })}
-              testID="session-cancel-confirm"
-            />
-            <SlotButton
-              label={t("slot.session_screen.cancel_keep")}
-              onPress={() => setConfirming(false)}
-              testID="session-cancel-keep"
-            />
-          </>
-        )
-        : (
           <SlotButton
-            label={t("slot.session_screen.cancel")}
-            icon={<Ban color={colors.red} size={16} />}
-            onPress={() => setConfirming(true)}
-            testID="session-cancel"
+            label={t("slot.session_screen.cancel_keep")}
+            onPress={() => setConfirming(false)}
+            testID="session-cancel-keep"
           />
-        )}
+        </>
+      ) : (
+        <SlotButton
+          label={t("slot.session_screen.cancel")}
+          icon={<Ban color={colors.red} size={16} />}
+          onPress={() => setConfirming(true)}
+          testID="session-cancel"
+        />
+      )}
     </SlotCardBox>
   );
 }

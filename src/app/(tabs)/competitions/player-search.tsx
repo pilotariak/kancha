@@ -110,9 +110,9 @@ export default function PlayerSearchScreen() {
           {isError && (
             <View style={styles.errorBox} accessibilityRole="alert">
               <Text style={styles.errorTitle}>{t("player_search.error_load")}</Text>
-              {error instanceof Error && error.message
-                ? <Text style={styles.errorDetail}>{error.message}</Text>
-                : null}
+              {error instanceof Error && error.message ? (
+                <Text style={styles.errorDetail}>{error.message}</Text>
+              ) : null}
               <Pressable
                 style={styles.retryButton}
                 onPress={() => refetch()}
@@ -121,9 +121,11 @@ export default function PlayerSearchScreen() {
                 accessibilityLabel={t("error.retry")}
                 accessibilityState={{ busy: isRefetching, disabled: isRefetching }}
               >
-                {isRefetching
-                  ? <ActivityIndicator color={colors.red} size="small" />
-                  : <RotateCcw color={colors.red} size={14} />}
+                {isRefetching ? (
+                  <ActivityIndicator color={colors.red} size="small" />
+                ) : (
+                  <RotateCcw color={colors.red} size={14} />
+                )}
                 <Text style={styles.retryLabel}>{t("error.retry")}</Text>
               </Pressable>
             </View>

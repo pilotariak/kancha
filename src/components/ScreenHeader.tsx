@@ -86,88 +86,86 @@ export function ScreenHeader({
     return (
       <View style={[styles.bar, inert && styles.inert]} aria-hidden={inert}>
         <Animated.View style={[styles.barContent, { opacity: contentOpacity }]}>
-          {backLabel
-            ? (
-              <Pressable
-                style={(state: InteractionState) => [
-                  styles.barBack,
-                  (state.hovered || state.pressed) && styles.barBackActive,
-                  showsFocusRing(state) && styles.barBackFocusRing,
-                ]}
-                onPress={onBack ?? (() => router.back())}
-                hitSlop={4}
-                tabIndex={inert ? -1 : undefined}
-                accessibilityRole="button"
-                accessibilityLabel={backLabel}
-              >
-                <ArrowLeft color="#FFFFFF" size={20} />
-              </Pressable>
-            )
-            : null}
-          {loading
-            ? <ActivityIndicator color="#FFFFFF" accessibilityLabel={t("common.loading")} />
-            : <Text style={styles.barTitle} numberOfLines={1}>{title}</Text>}
+          {backLabel ? (
+            <Pressable
+              style={(state: InteractionState) => [
+                styles.barBack,
+                (state.hovered || state.pressed) && styles.barBackActive,
+                showsFocusRing(state) && styles.barBackFocusRing,
+              ]}
+              onPress={onBack ?? (() => router.back())}
+              hitSlop={4}
+              tabIndex={inert ? -1 : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={backLabel}
+            >
+              <ArrowLeft color="#FFFFFF" size={20} />
+            </Pressable>
+          ) : null}
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" accessibilityLabel={t("common.loading")} />
+          ) : (
+            <Text style={styles.barTitle} numberOfLines={1}>
+              {title}
+            </Text>
+          )}
         </Animated.View>
       </View>
     );
   }
 
-  const back = backLabel
-    ? (
-      <Pressable
-        style={(state: InteractionState) => [
-          styles.back,
-          showsFocusRing(state) && styles.backFocusRing,
-        ]}
-        onPress={onBack ?? (() => router.back())}
-        hitSlop={12}
-        accessibilityRole="button"
-        accessibilityLabel={backLabel}
-      >
-        {(state: InteractionState) => (
-          <>
-            <ArrowLeft color="#FFFFFF" size={20} />
-            <Text style={[styles.backLabel, state.hovered && styles.backLabelHovered]}>
-              {backLabel}
-            </Text>
-          </>
-        )}
-      </Pressable>
-    )
-    : null;
+  const back = backLabel ? (
+    <Pressable
+      style={(state: InteractionState) => [
+        styles.back,
+        showsFocusRing(state) && styles.backFocusRing,
+      ]}
+      onPress={onBack ?? (() => router.back())}
+      hitSlop={12}
+      accessibilityRole="button"
+      accessibilityLabel={backLabel}
+    >
+      {(state: InteractionState) => (
+        <>
+          <ArrowLeft color="#FFFFFF" size={20} />
+          <Text style={[styles.backLabel, state.hovered && styles.backLabelHovered]}>
+            {backLabel}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  ) : null;
 
   const content = (
     <>
-      {action
-        ? (
-          <View style={styles.topRow}>
-            <View style={styles.topRowStart}>{back}</View>
-            {action}
-          </View>
-        )
-        : back}
+      {action ? (
+        <View style={styles.topRow}>
+          <View style={styles.topRowStart}>{back}</View>
+          {action}
+        </View>
+      ) : (
+        back
+      )}
       <View style={styles.row}>
         <View style={styles.text}>
           {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-          {loading
-            ? (
-              <ActivityIndicator
-                color="#FFFFFF"
-                style={styles.spinner}
-                accessibilityLabel={t("common.loading")}
-              />
-            )
-            : (
-              <>
-                <Text
-                  style={[styles.title, compact && styles.titleCompact]}
-                  accessibilityRole="header"
-                >
-                  {title}
-                </Text>
-                {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-              </>
-            )}
+          {loading ? (
+            <ActivityIndicator
+              color="#FFFFFF"
+              style={styles.spinner}
+              accessibilityLabel={t("common.loading")}
+            />
+          ) : (
+            <>
+              <Text
+                style={[styles.title, compact && styles.titleCompact]}
+                accessibilityRole="header"
+              >
+                {title}
+              </Text>
+              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            </>
+          )}
         </View>
         {trailing}
       </View>
@@ -176,9 +174,11 @@ export function ScreenHeader({
 
   return (
     <View style={[styles.band, compact && styles.bandCompact, column && styles.bandFullWidth]}>
-      {column
-        ? <View style={[styles.inner, compact && styles.innerCompact, column]}>{content}</View>
-        : content}
+      {column ? (
+        <View style={[styles.inner, compact && styles.innerCompact, column]}>{content}</View>
+      ) : (
+        content
+      )}
     </View>
   );
 }

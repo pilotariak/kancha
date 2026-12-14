@@ -24,7 +24,9 @@ export interface LinkSecret {
 export function useLinkSecret(kind: SecretKind): LinkSecret {
   const navigation = useNavigation();
   const [secret, setSecret] = useState<LinkSecret>(() =>
-    Platform.OS === "web" ? { token: null, ready: false } : { token: readSecret(kind), ready: true }
+    Platform.OS === "web"
+      ? { token: null, ready: false }
+      : { token: readSecret(kind), ready: true },
   );
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function useLinkSecret(kind: SecretKind): LinkSecret {
     }
     // A second run (React's strict mode) finds the fragment gone: keep what the first one read.
     setSecret((previous) =>
-      previous.ready ? previous : { token: tokenOfFragment(hash), ready: true }
+      previous.ready ? previous : { token: tokenOfFragment(hash), ready: true },
     );
     return undefined;
   }, [kind, navigation]);

@@ -67,10 +67,7 @@ function memoryTokens(initial: string | null = null) {
   return store;
 }
 
-function client(
-  responses: (Response | Error)[],
-  options: Partial<PikClientOptions> = {},
-) {
+function client(responses: (Response | Error)[], options: Partial<PikClientOptions> = {}) {
   const fetch = jest.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => {
     const next = responses.shift();
     if (!next) throw new Error("unexpected call");
@@ -279,8 +276,9 @@ describe("slotSessions", () => {
   it("asks for a slot's sessions in a date range", async () => {
     const sessions = { sessions: [] };
     const { api, call } = client([reply(200, sessions)], { tokens: memoryTokens("t1") });
-    await expect(api.slotSessions("s/1", { from: "2026-12-01", to: "2026-12-31" }))
-      .resolves.toEqual(sessions);
+    await expect(
+      api.slotSessions("s/1", { from: "2026-12-01", to: "2026-12-31" }),
+    ).resolves.toEqual(sessions);
     expect(call(0).url).toBe(`${BASE}/slots/s%2F1/sessions?from=2026-12-01&to=2026-12-31`);
     expect(call(0).headers.Authorization).toBe("Bearer t1");
   });
@@ -511,8 +509,9 @@ describe("one session and its answers", () => {
       reply(200, { state: "cancelled" }),
       reply(200, { state: "missing" }),
     ]);
-    await expect(api.updateSession("s_1", "2026-11-26", { cancelled: true })).resolves
-      .toEqual({ state: "cancelled" });
+    await expect(api.updateSession("s_1", "2026-11-26", { cancelled: true })).resolves.toEqual({
+      state: "cancelled",
+    });
     await api.updateSession("s_1", "2026-11-26", { cancelled: false });
     expect(call(0).url).toBe(`${BASE}/slots/s_1/sessions/2026-11-26`);
     expect(call(0).init.method).toBe("PATCH");
@@ -522,7 +521,8 @@ describe("one session and its answers", () => {
 
   it("throws organizer-only for a player who cancels", async () => {
     const { api } = client([problem("organizer-only", 403)]);
-    await expect(api.updateSession("s_1", "2026-11-26", { cancelled: true })).rejects
-      .toMatchObject({ failure: "organizer-only", status: 403 });
+    await expect(api.updateSession("s_1", "2026-11-26", { cancelled: true })).rejects.toMatchObject(
+      { failure: "organizer-only", status: 403 },
+    );
   });
 });

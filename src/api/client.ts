@@ -42,9 +42,8 @@ export async function graphqlRequest<TData, TVariables = Record<string, unknown>
   logger.startPerformanceMark(`graphql-${operationName}`);
 
   try {
-    const league = useLeagueStore.getState().selectedLeagueId
-      ?? process.env.EXPO_PUBLIC_LEAGUE
-      ?? "lcapb";
+    const league =
+      useLeagueStore.getState().selectedLeagueId ?? process.env.EXPO_PUBLIC_LEAGUE ?? "lcapb";
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "X-Pilotariak-League": league,
@@ -68,11 +67,7 @@ export async function graphqlRequest<TData, TVariables = Record<string, unknown>
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       logger.warn(`GraphQL ${operationName} HTTP Failure`, { status: response.status, body });
-      throw new ApiError(
-        body.message ?? `HTTP ${response.status}`,
-        response.status,
-        body.code,
-      );
+      throw new ApiError(body.message ?? `HTTP ${response.status}`, response.status, body.code);
     }
 
     const json = (await response.json()) as GqlResponse<TData>;

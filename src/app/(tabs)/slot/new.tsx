@@ -45,40 +45,50 @@ import { useTheme, useThemedStyles } from "@/hooks/use-theme";
 
 // ── Form parts ────────────────────────────────────────────────────────────────
 
-function Field(
-  { label, hint, error, children }: {
-    label: string;
-    hint?: string;
-    error?: string;
-    children: ReactNode;
-  },
-) {
+function Field({
+  label,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       {children}
-      {error
-        ? <Text style={styles.fieldError} accessibilityRole="alert">{error}</Text>
-        : hint
-        ? <Text style={styles.hint}>{hint}</Text>
-        : null}
+      {error ? (
+        <Text style={styles.fieldError} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
+      ) : null}
     </View>
   );
 }
 
 /** One choice among a few: a row of chips, read as radio buttons. */
-function Choices<T extends string | number>(
-  { label, options, value, onChange, render, describe }: {
-    label: string;
-    options: readonly T[];
-    value: T;
-    onChange: (value: T) => void;
-    render: (value: T) => string;
-    /** The accessible name when the chip shows an abbreviation. */
-    describe?: (value: T) => string;
-  },
-) {
+function Choices<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  render,
+  describe,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onChange: (value: T) => void;
+  render: (value: T) => string;
+  /** The accessible name when the chip shows an abbreviation. */
+  describe?: (value: T) => string;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.chipsWrap} role="radiogroup" aria-label={label}>
@@ -109,16 +119,21 @@ function Choices<T extends string | number>(
  * A number with − and + buttons. A button at its bound stays focusable, marked disabled, and
  * does nothing: disabling a focused Pressable would drop the keyboard focus on web.
  */
-function Stepper(
-  { label, value, min, max, onChange, display }: {
-    label: string;
-    value: number;
-    min: number;
-    max: number;
-    onChange: (value: number) => void;
-    display?: string;
-  },
-) {
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+  display,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+  display?: string;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -250,8 +265,8 @@ export default function NewSlotScreen() {
     days === 0
       ? t("new_slot.deadline_same_day")
       : days === 1
-      ? t("new_slot.deadline_day_before")
-      : t("new_slot.deadline_days_before", { count: days });
+        ? t("new_slot.deadline_day_before")
+        : t("new_slot.deadline_days_before", { count: days });
 
   const anchor = draft && today ? firstSession(draft, today) : null;
   const choices = draft && today ? firstSessionChoices(draft, today) : [];
@@ -286,7 +301,9 @@ export default function NewSlotScreen() {
                     index < stepIndex ? styles.stepCircleDone : null,
                   ]}
                 >
-                  {index < stepIndex ? <Check color={colors.red} size={14} /> : (
+                  {index < stepIndex ? (
+                    <Check color={colors.red} size={14} />
+                  ) : (
                     <Text
                       style={[styles.stepText, index === stepIndex ? styles.stepTextActive : null]}
                     >
@@ -305,338 +322,323 @@ export default function NewSlotScreen() {
 
           {/* ── Form card ── */}
           <View style={styles.formCard}>
-            {!draft || !today
-              ? (
-                <View style={styles.centered}>
-                  <ActivityIndicator color={colors.red} accessibilityLabel={t("common.loading")} />
-                </View>
-              )
-              : (
-                <>
-                  {/* STEP 1 — Créneau */}
-                  {step === "slot" && (
-                    <>
-                      <Text style={styles.stepHeading}>{t("new_slot.slot_heading")}</Text>
+            {!draft || !today ? (
+              <View style={styles.centered}>
+                <ActivityIndicator color={colors.red} accessibilityLabel={t("common.loading")} />
+              </View>
+            ) : (
+              <>
+                {/* STEP 1 — Créneau */}
+                {step === "slot" && (
+                  <>
+                    <Text style={styles.stepHeading}>{t("new_slot.slot_heading")}</Text>
 
-                      <Field label={t("new_slot.label_name")} error={errorText(errors.name)}>
+                    <Field label={t("new_slot.label_name")} error={errorText(errors.name)}>
+                      <TextInput
+                        {...nameFocus.focusProps}
+                        value={draft.name}
+                        onChangeText={(name) => update({ name })}
+                        style={[styles.input, nameFocus.inputStyle, nameFocus.focusStyle]}
+                        placeholder={t("new_slot.placeholder_name")}
+                        placeholderTextColor={colors.placeholder}
+                        maxLength={LIMITS.name * 2}
+                        testID="input-slot-name"
+                      />
+                    </Field>
+
+                    <Field label={t("new_slot.label_venue")} error={errorText(errors.venue)}>
+                      <View style={[styles.inputWithIcon, venueFocus.focusStyle]}>
+                        <MapPin color={colors.muted} size={16} />
                         <TextInput
-                          {...nameFocus.focusProps}
-                          value={draft.name}
-                          onChangeText={(name) => update({ name })}
-                          style={[styles.input, nameFocus.inputStyle, nameFocus.focusStyle]}
-                          placeholder={t("new_slot.placeholder_name")}
+                          {...venueFocus.focusProps}
+                          value={draft.venue}
+                          onChangeText={(venue) => update({ venue })}
+                          style={[styles.inputFlexible, venueFocus.inputStyle]}
+                          placeholder={t("new_slot.placeholder_venue")}
                           placeholderTextColor={colors.placeholder}
-                          maxLength={LIMITS.name * 2}
-                          testID="input-slot-name"
+                          maxLength={LIMITS.venue * 2}
+                          testID="input-venue"
                         />
-                      </Field>
-
-                      <Field label={t("new_slot.label_venue")} error={errorText(errors.venue)}>
-                        <View style={[styles.inputWithIcon, venueFocus.focusStyle]}>
-                          <MapPin color={colors.muted} size={16} />
-                          <TextInput
-                            {...venueFocus.focusProps}
-                            value={draft.venue}
-                            onChangeText={(venue) => update({ venue })}
-                            style={[styles.inputFlexible, venueFocus.inputStyle]}
-                            placeholder={t("new_slot.placeholder_venue")}
-                            placeholderTextColor={colors.placeholder}
-                            maxLength={LIMITS.venue * 2}
-                            testID="input-venue"
-                          />
-                        </View>
-                      </Field>
-
-                      <Field label={t("new_slot.label_specialty")}>
-                        <Choices
-                          label={t("new_slot.label_specialty")}
-                          options={SPECIALTIES}
-                          value={draft.specialty}
-                          onChange={(specialty) => update({ specialty })}
-                          render={(value) => t(`slot.specialty.${value}`)}
-                        />
-                      </Field>
-
-                      <Field label={t("new_slot.label_court")}>
-                        <Choices
-                          label={t("new_slot.label_court")}
-                          options={COURTS}
-                          value={draft.court}
-                          onChange={(court) => update({ court })}
-                          render={(value) => t(`slot.court.${value}`)}
-                        />
-                      </Field>
-                    </>
-                  )}
-
-                  {/* STEP 2 — Fréquence */}
-                  {step === "frequency" && (
-                    <>
-                      <Text style={styles.stepHeading}>{t("new_slot.frequency_heading")}</Text>
-
-                      <Text style={styles.sectionLabel}>{t("new_slot.label_season")}</Text>
-                      <Field
-                        label={t("new_slot.label_start")}
-                        hint={dateHint(draft.seasonStart)}
-                        error={errorText(errors.seasonStart)}
-                      >
-                        <TextInput
-                          {...startFocus.focusProps}
-                          value={draft.seasonStart}
-                          onChangeText={(seasonStart) => update({ seasonStart })}
-                          style={[styles.input, startFocus.inputStyle, startFocus.focusStyle]}
-                          placeholder={t("new_slot.placeholder_example", { value: "01/09/2026" })}
-                          placeholderTextColor={colors.placeholder}
-                          keyboardType="numbers-and-punctuation"
-                          testID="input-season-start"
-                        />
-                      </Field>
-                      <Field
-                        label={t("new_slot.label_end")}
-                        hint={dateHint(draft.seasonEnd)}
-                        error={errorText(errors.seasonEnd)}
-                      >
-                        <TextInput
-                          {...endFocus.focusProps}
-                          value={draft.seasonEnd}
-                          onChangeText={(seasonEnd) => update({ seasonEnd })}
-                          style={[styles.input, endFocus.inputStyle, endFocus.focusStyle]}
-                          placeholder={t("new_slot.placeholder_example", { value: "30/06/2027" })}
-                          placeholderTextColor={colors.placeholder}
-                          keyboardType="numbers-and-punctuation"
-                          testID="input-season-end"
-                        />
-                      </Field>
-
-                      <Field label={t("new_slot.label_weekday")}>
-                        <Choices
-                          label={t("new_slot.label_weekday")}
-                          options={ISO_WEEKDAYS}
-                          value={draft.weekday}
-                          onChange={(weekday) => update({ weekday })}
-                          render={(day) =>
-                            capitalize(weekdayName(day, names.weekdaysShort), locale)}
-                          describe={weekdayLabel}
-                        />
-                      </Field>
-
-                      <Field label={t("new_slot.label_interval")}>
-                        <Choices
-                          label={t("new_slot.label_interval")}
-                          options={INTERVALS}
-                          value={draft.intervalWeeks}
-                          onChange={(intervalWeeks) => update({ intervalWeeks })}
-                          render={(weeks) =>
-                            weeks === 2
-                              ? t("slot.interval.fortnightly")
-                              : t("slot.interval.weekly")}
-                        />
-                      </Field>
-
-                      <Field
-                        label={t("new_slot.label_first_session")}
-                        error={errorText(errors.anchorDate)}
-                      >
-                        {choices.length > 1 && anchor
-                          ? (
-                            <Choices
-                              label={t("new_slot.label_first_session")}
-                              options={choices.map(toIsoDate)}
-                              value={toIsoDate(anchor)}
-                              onChange={(anchorDate) => update({ anchorDate })}
-                              render={(iso) => {
-                                const date = choices.find((d) => toIsoDate(d) === iso);
-                                return date ? capitalize(formatDay(t, names, date), locale) : iso;
-                              }}
-                            />
-                          )
-                          : (
-                            <Text style={styles.valueText}>
-                              {anchor ? longDate(anchor) : "—"}
-                            </Text>
-                          )}
-                      </Field>
-
-                      <Field
-                        label={t("new_slot.label_time")}
-                        error={errorText(errors.timeFrom ?? errors.timeTo)}
-                      >
-                        <View style={styles.timeRow}>
-                          <TextInput
-                            {...timeFromFocus.focusProps}
-                            value={draft.timeFrom}
-                            onChangeText={(timeFrom) => update({ timeFrom })}
-                            style={[
-                              styles.input,
-                              styles.inputHalf,
-                              timeFromFocus.inputStyle,
-                              timeFromFocus.focusStyle,
-                            ]}
-                            placeholder="18:00"
-                            placeholderTextColor={colors.placeholder}
-                            keyboardType="numbers-and-punctuation"
-                            testID="input-time-from"
-                          />
-                          <Text style={styles.timeSep}>→</Text>
-                          <TextInput
-                            {...timeToFocus.focusProps}
-                            value={draft.timeTo}
-                            onChangeText={(timeTo) => update({ timeTo })}
-                            style={[
-                              styles.input,
-                              styles.inputHalf,
-                              timeToFocus.inputStyle,
-                              timeToFocus.focusStyle,
-                            ]}
-                            placeholder="20:00"
-                            placeholderTextColor={colors.placeholder}
-                            keyboardType="numbers-and-punctuation"
-                            testID="input-time-to"
-                          />
-                        </View>
-                      </Field>
-
-                      <View style={styles.previewBox}>
-                        <CalendarClock color={colors.red} size={16} />
-                        <Text style={styles.previewText}>{t("new_slot.fixed_hint")}</Text>
                       </View>
-                    </>
-                  )}
+                    </Field>
 
-                  {/* STEP 3 — Joueurs */}
-                  {step === "players" && (
-                    <>
-                      <Text style={styles.stepHeading}>{t("new_slot.players_heading")}</Text>
+                    <Field label={t("new_slot.label_specialty")}>
+                      <Choices
+                        label={t("new_slot.label_specialty")}
+                        options={SPECIALTIES}
+                        value={draft.specialty}
+                        onChange={(specialty) => update({ specialty })}
+                        render={(value) => t(`slot.specialty.${value}`)}
+                      />
+                    </Field>
 
-                      <Field
-                        label={t("new_slot.label_min_players")}
-                        hint={t("new_slot.min_players_hint")}
-                        error={errorText(errors.minPlayers)}
-                      >
-                        <Stepper
-                          label={t("new_slot.label_min_players")}
-                          value={draft.minPlayers}
-                          min={1}
-                          max={LIMITS.players}
-                          onChange={(value) => setDraft(withMinPlayers(draft, value))}
+                    <Field label={t("new_slot.label_court")}>
+                      <Choices
+                        label={t("new_slot.label_court")}
+                        options={COURTS}
+                        value={draft.court}
+                        onChange={(court) => update({ court })}
+                        render={(value) => t(`slot.court.${value}`)}
+                      />
+                    </Field>
+                  </>
+                )}
+
+                {/* STEP 2 — Fréquence */}
+                {step === "frequency" && (
+                  <>
+                    <Text style={styles.stepHeading}>{t("new_slot.frequency_heading")}</Text>
+
+                    <Text style={styles.sectionLabel}>{t("new_slot.label_season")}</Text>
+                    <Field
+                      label={t("new_slot.label_start")}
+                      hint={dateHint(draft.seasonStart)}
+                      error={errorText(errors.seasonStart)}
+                    >
+                      <TextInput
+                        {...startFocus.focusProps}
+                        value={draft.seasonStart}
+                        onChangeText={(seasonStart) => update({ seasonStart })}
+                        style={[styles.input, startFocus.inputStyle, startFocus.focusStyle]}
+                        placeholder={t("new_slot.placeholder_example", { value: "01/09/2026" })}
+                        placeholderTextColor={colors.placeholder}
+                        keyboardType="numbers-and-punctuation"
+                        testID="input-season-start"
+                      />
+                    </Field>
+                    <Field
+                      label={t("new_slot.label_end")}
+                      hint={dateHint(draft.seasonEnd)}
+                      error={errorText(errors.seasonEnd)}
+                    >
+                      <TextInput
+                        {...endFocus.focusProps}
+                        value={draft.seasonEnd}
+                        onChangeText={(seasonEnd) => update({ seasonEnd })}
+                        style={[styles.input, endFocus.inputStyle, endFocus.focusStyle]}
+                        placeholder={t("new_slot.placeholder_example", { value: "30/06/2027" })}
+                        placeholderTextColor={colors.placeholder}
+                        keyboardType="numbers-and-punctuation"
+                        testID="input-season-end"
+                      />
+                    </Field>
+
+                    <Field label={t("new_slot.label_weekday")}>
+                      <Choices
+                        label={t("new_slot.label_weekday")}
+                        options={ISO_WEEKDAYS}
+                        value={draft.weekday}
+                        onChange={(weekday) => update({ weekday })}
+                        render={(day) => capitalize(weekdayName(day, names.weekdaysShort), locale)}
+                        describe={weekdayLabel}
+                      />
+                    </Field>
+
+                    <Field label={t("new_slot.label_interval")}>
+                      <Choices
+                        label={t("new_slot.label_interval")}
+                        options={INTERVALS}
+                        value={draft.intervalWeeks}
+                        onChange={(intervalWeeks) => update({ intervalWeeks })}
+                        render={(weeks) =>
+                          weeks === 2 ? t("slot.interval.fortnightly") : t("slot.interval.weekly")
+                        }
+                      />
+                    </Field>
+
+                    <Field
+                      label={t("new_slot.label_first_session")}
+                      error={errorText(errors.anchorDate)}
+                    >
+                      {choices.length > 1 && anchor ? (
+                        <Choices
+                          label={t("new_slot.label_first_session")}
+                          options={choices.map(toIsoDate)}
+                          value={toIsoDate(anchor)}
+                          onChange={(anchorDate) => update({ anchorDate })}
+                          render={(iso) => {
+                            const date = choices.find((d) => toIsoDate(d) === iso);
+                            return date ? capitalize(formatDay(t, names, date), locale) : iso;
+                          }}
                         />
-                      </Field>
+                      ) : (
+                        <Text style={styles.valueText}>{anchor ? longDate(anchor) : "—"}</Text>
+                      )}
+                    </Field>
 
-                      <Field
-                        label={t("new_slot.label_places")}
-                        error={errorText(errors.places)}
-                      >
-                        <Stepper
-                          label={t("new_slot.label_places")}
-                          value={draft.places}
-                          min={draft.minPlayers}
-                          max={LIMITS.players}
-                          onChange={(value) => setDraft(withPlaces(draft, value))}
-                        />
-                      </Field>
-
-                      <Field
-                        label={t("new_slot.label_deadline")}
-                        hint={t("new_slot.deadline_at", {
-                          day: deadlineDays(draft.deadlineDaysBefore),
-                          time: parseTimeInput(draft.deadlineTime) ?? draft.deadlineTime,
-                        })}
-                        error={errorText(errors.deadlineDaysBefore ?? errors.deadlineTime)}
-                      >
-                        <Stepper
-                          label={t("new_slot.label_deadline")}
-                          value={draft.deadlineDaysBefore}
-                          min={0}
-                          max={LIMITS.deadlineDaysBefore}
-                          onChange={(deadlineDaysBefore) => update({ deadlineDaysBefore })}
-                          display={deadlineDays(draft.deadlineDaysBefore)}
-                        />
+                    <Field
+                      label={t("new_slot.label_time")}
+                      error={errorText(errors.timeFrom ?? errors.timeTo)}
+                    >
+                      <View style={styles.timeRow}>
                         <TextInput
-                          {...deadlineFocus.focusProps}
-                          value={draft.deadlineTime}
-                          onChangeText={(deadlineTime) => update({ deadlineTime })}
-                          style={[styles.input, deadlineFocus.inputStyle, deadlineFocus.focusStyle]}
-                          placeholder="20:00"
-                          placeholderTextColor={colors.placeholder}
-                          accessibilityLabel={`${t("new_slot.label_deadline")}, ${
-                            t("new_slot.label_time")
-                          }`}
-                          keyboardType="numbers-and-punctuation"
-                          testID="input-deadline-time"
-                        />
-                      </Field>
-
-                      <Field
-                        label={t("new_slot.label_organizer")}
-                        hint={t("new_slot.organizer_hint")}
-                        error={errorText(errors.organizerName)}
-                      >
-                        <TextInput
-                          {...organizerFocus.focusProps}
-                          value={draft.organizerName}
-                          onChangeText={(organizerName) => update({ organizerName })}
+                          {...timeFromFocus.focusProps}
+                          value={draft.timeFrom}
+                          onChangeText={(timeFrom) => update({ timeFrom })}
                           style={[
                             styles.input,
-                            organizerFocus.inputStyle,
-                            organizerFocus.focusStyle,
+                            styles.inputHalf,
+                            timeFromFocus.inputStyle,
+                            timeFromFocus.focusStyle,
                           ]}
-                          placeholder={t("new_slot.placeholder_organizer")}
+                          placeholder="18:00"
                           placeholderTextColor={colors.placeholder}
-                          autoComplete="given-name"
-                          maxLength={LIMITS.organizerName * 2}
-                          testID="input-organizer-name"
+                          keyboardType="numbers-and-punctuation"
+                          testID="input-time-from"
                         />
-                      </Field>
-                    </>
-                  )}
+                        <Text style={styles.timeSep}>→</Text>
+                        <TextInput
+                          {...timeToFocus.focusProps}
+                          value={draft.timeTo}
+                          onChangeText={(timeTo) => update({ timeTo })}
+                          style={[
+                            styles.input,
+                            styles.inputHalf,
+                            timeToFocus.inputStyle,
+                            timeToFocus.focusStyle,
+                          ]}
+                          placeholder="20:00"
+                          placeholderTextColor={colors.placeholder}
+                          keyboardType="numbers-and-punctuation"
+                          testID="input-time-to"
+                        />
+                      </View>
+                    </Field>
 
-                  {/* STEP 4 — Résumé */}
-                  {step === "summary" && (
-                    <Summary
-                      draft={draft}
-                      anchor={anchor}
-                      longDate={longDate}
-                      weekdayLabel={weekdayLabel}
-                      deadlineDays={deadlineDays}
-                    />
-                  )}
-
-                  {createError && isLastStep && (
-                    <View style={styles.errorBox} accessibilityRole="alert">
-                      <Text style={styles.errorTitle}>{t("new_slot.create_error")}</Text>
-                      <Text style={styles.errorDetail}>
-                        {t(createError.key, createError.params)}
-                      </Text>
+                    <View style={styles.previewBox}>
+                      <CalendarClock color={colors.red} size={16} />
+                      <Text style={styles.previewText}>{t("new_slot.fixed_hint")}</Text>
                     </View>
-                  )}
+                  </>
+                )}
 
-                  {/* ── CTA ── */}
-                  <PressableScale
-                    onPress={isLastStep ? onCreate : onContinue}
-                    testID="new-slot-continue"
-                    accessibilityRole="button"
-                    accessibilityLabel={isLastStep
+                {/* STEP 3 — Joueurs */}
+                {step === "players" && (
+                  <>
+                    <Text style={styles.stepHeading}>{t("new_slot.players_heading")}</Text>
+
+                    <Field
+                      label={t("new_slot.label_min_players")}
+                      hint={t("new_slot.min_players_hint")}
+                      error={errorText(errors.minPlayers)}
+                    >
+                      <Stepper
+                        label={t("new_slot.label_min_players")}
+                        value={draft.minPlayers}
+                        min={1}
+                        max={LIMITS.players}
+                        onChange={(value) => setDraft(withMinPlayers(draft, value))}
+                      />
+                    </Field>
+
+                    <Field label={t("new_slot.label_places")} error={errorText(errors.places)}>
+                      <Stepper
+                        label={t("new_slot.label_places")}
+                        value={draft.places}
+                        min={draft.minPlayers}
+                        max={LIMITS.players}
+                        onChange={(value) => setDraft(withPlaces(draft, value))}
+                      />
+                    </Field>
+
+                    <Field
+                      label={t("new_slot.label_deadline")}
+                      hint={t("new_slot.deadline_at", {
+                        day: deadlineDays(draft.deadlineDaysBefore),
+                        time: parseTimeInput(draft.deadlineTime) ?? draft.deadlineTime,
+                      })}
+                      error={errorText(errors.deadlineDaysBefore ?? errors.deadlineTime)}
+                    >
+                      <Stepper
+                        label={t("new_slot.label_deadline")}
+                        value={draft.deadlineDaysBefore}
+                        min={0}
+                        max={LIMITS.deadlineDaysBefore}
+                        onChange={(deadlineDaysBefore) => update({ deadlineDaysBefore })}
+                        display={deadlineDays(draft.deadlineDaysBefore)}
+                      />
+                      <TextInput
+                        {...deadlineFocus.focusProps}
+                        value={draft.deadlineTime}
+                        onChangeText={(deadlineTime) => update({ deadlineTime })}
+                        style={[styles.input, deadlineFocus.inputStyle, deadlineFocus.focusStyle]}
+                        placeholder="20:00"
+                        placeholderTextColor={colors.placeholder}
+                        accessibilityLabel={`${t("new_slot.label_deadline")}, ${t(
+                          "new_slot.label_time",
+                        )}`}
+                        keyboardType="numbers-and-punctuation"
+                        testID="input-deadline-time"
+                      />
+                    </Field>
+
+                    <Field
+                      label={t("new_slot.label_organizer")}
+                      hint={t("new_slot.organizer_hint")}
+                      error={errorText(errors.organizerName)}
+                    >
+                      <TextInput
+                        {...organizerFocus.focusProps}
+                        value={draft.organizerName}
+                        onChangeText={(organizerName) => update({ organizerName })}
+                        style={[styles.input, organizerFocus.inputStyle, organizerFocus.focusStyle]}
+                        placeholder={t("new_slot.placeholder_organizer")}
+                        placeholderTextColor={colors.placeholder}
+                        autoComplete="given-name"
+                        maxLength={LIMITS.organizerName * 2}
+                        testID="input-organizer-name"
+                      />
+                    </Field>
+                  </>
+                )}
+
+                {/* STEP 4 — Résumé */}
+                {step === "summary" && (
+                  <Summary
+                    draft={draft}
+                    anchor={anchor}
+                    longDate={longDate}
+                    weekdayLabel={weekdayLabel}
+                    deadlineDays={deadlineDays}
+                  />
+                )}
+
+                {createError && isLastStep && (
+                  <View style={styles.errorBox} accessibilityRole="alert">
+                    <Text style={styles.errorTitle}>{t("new_slot.create_error")}</Text>
+                    <Text style={styles.errorDetail}>{t(createError.key, createError.params)}</Text>
+                  </View>
+                )}
+
+                {/* ── CTA ── */}
+                <PressableScale
+                  onPress={isLastStep ? onCreate : onContinue}
+                  testID="new-slot-continue"
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isLastStep
                       ? t(createSlot.isPending ? "new_slot.cta_creating" : "new_slot.cta_create")
-                      : t("new_slot.cta_continue")}
-                    aria-busy={createSlot.isPending}
-                  >
-                    <View style={styles.ctaButton}>
-                      <Text style={styles.ctaText}>
-                        {isLastStep
-                          ? t(
-                            createSlot.isPending ? "new_slot.cta_creating" : "new_slot.cta_create",
-                          )
-                          : t("new_slot.cta_continue")}
-                      </Text>
-                      {createSlot.isPending
-                        ? <ActivityIndicator color={colors.ink} size="small" />
-                        : isLastStep
-                        ? <Check color={colors.ink} size={18} />
-                        : <ChevronRight color={colors.ink} size={18} />}
-                    </View>
-                  </PressableScale>
-                </>
-              )}
+                      : t("new_slot.cta_continue")
+                  }
+                  aria-busy={createSlot.isPending}
+                >
+                  <View style={styles.ctaButton}>
+                    <Text style={styles.ctaText}>
+                      {isLastStep
+                        ? t(createSlot.isPending ? "new_slot.cta_creating" : "new_slot.cta_create")
+                        : t("new_slot.cta_continue")}
+                    </Text>
+                    {createSlot.isPending ? (
+                      <ActivityIndicator color={colors.ink} size="small" />
+                    ) : isLastStep ? (
+                      <Check color={colors.ink} size={18} />
+                    ) : (
+                      <ChevronRight color={colors.ink} size={18} />
+                    )}
+                  </View>
+                </PressableScale>
+              </>
+            )}
           </View>
         </View>
       </ScrollView>
@@ -644,28 +646,30 @@ export default function NewSlotScreen() {
   );
 }
 
-function Summary(
-  { draft, anchor, longDate, weekdayLabel, deadlineDays }: {
-    draft: SlotDraft;
-    anchor: CivilDate | null;
-    longDate: (date: CivilDate) => string;
-    weekdayLabel: (weekday: IsoWeekday) => string;
-    deadlineDays: (days: number) => string;
-  },
-) {
+function Summary({
+  draft,
+  anchor,
+  longDate,
+  weekdayLabel,
+  deadlineDays,
+}: {
+  draft: SlotDraft;
+  anchor: CivilDate | null;
+  longDate: (date: CivilDate) => string;
+  weekdayLabel: (weekday: IsoWeekday) => string;
+  deadlineDays: (days: number) => string;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const start = parseDateInput(draft.seasonStart);
   const end = parseDateInput(draft.seasonEnd);
-  const season = start && end
-    ? (start.year === end.year ? `${start.year}` : `${start.year}–${end.year}`)
-    : "—";
+  const season =
+    start && end ? (start.year === end.year ? `${start.year}` : `${start.year}–${end.year}`) : "—";
   const timeFrom = parseTimeInput(draft.timeFrom) ?? draft.timeFrom;
   const timeTo = parseTimeInput(draft.timeTo);
-  const interval = draft.intervalWeeks === 2
-    ? t("slot.interval.fortnightly")
-    : t("slot.interval.weekly");
+  const interval =
+    draft.intervalWeeks === 2 ? t("slot.interval.fortnightly") : t("slot.interval.weekly");
 
   return (
     <>

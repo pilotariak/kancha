@@ -51,9 +51,9 @@ export default function LeaguePickerScreen() {
                 disabled={!league.supported}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !league.supported }}
-                accessibilityLabel={league.supported
-                  ? league.name
-                  : `${league.name}, ${t("common.soon")}`}
+                accessibilityLabel={
+                  league.supported ? league.name : `${league.name}, ${t("common.soon")}`
+                }
                 accessibilityHint={league.supported ? t("leagues.open_hint") : undefined}
                 testID={`league-card-${league.id}`}
               >
@@ -61,9 +61,11 @@ export default function LeaguePickerScreen() {
                 <Text style={[styles.cardTitle, !league.supported && styles.cardTitleDisabled]}>
                   {league.name}
                 </Text>
-                {league.supported
-                  ? <ChevronRight color={colors.muted} size={18} />
-                  : <Text style={styles.comingSoon}>{t("common.soon")}</Text>}
+                {league.supported ? (
+                  <ChevronRight color={colors.muted} size={18} />
+                ) : (
+                  <Text style={styles.comingSoon}>{t("common.soon")}</Text>
+                )}
               </PressableScale>
             ))}
           </CardGrid>

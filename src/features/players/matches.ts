@@ -81,8 +81,8 @@ export function playerMatches(results: readonly Result[], licence: string): Play
     const side: Side | null = a.some((p) => p.licence === own)
       ? "A"
       : b.some((p) => p.licence === own)
-      ? "B"
-      : null;
+        ? "B"
+        : null;
     if (!side) continue;
     const [mine, theirs] = side === "A" ? [a, b] : [b, a];
     const score = parseMatchScore(result.scores);
@@ -95,16 +95,16 @@ export function playerMatches(results: readonly Result[], licence: string): Play
       opponents: theirs,
       sets: score
         ? score.sets.map((s) =>
-          side === "A" ? { player: s.a, opponent: s.b } : { player: s.b, opponent: s.a }
-        )
+            side === "A" ? { player: s.a, opponent: s.b } : { player: s.b, opponent: s.a },
+          )
         : null,
       outcome: !score
         ? "unscored"
         : !score.winner
-        ? "even"
-        : score.winner === side
-        ? "won"
-        : "lost",
+          ? "even"
+          : score.winner === side
+            ? "won"
+            : "lost",
     });
   }
   return matches;
@@ -193,8 +193,9 @@ export const PLAYER_FORM_LENGTH = 10;
 
 /** The matches with a winner, the latest first, as W and L. */
 function decidedByDate(matches: readonly PlayerMatch[]): FormResult[] {
-  return matchesByDate(matches.filter((m) => m.outcome === "won" || m.outcome === "lost"))
-    .map((m) => (m.outcome === "won" ? "W" : "L"));
+  return matchesByDate(matches.filter((m) => m.outcome === "won" || m.outcome === "lost")).map(
+    (m) => (m.outcome === "won" ? "W" : "L"),
+  );
 }
 
 /**

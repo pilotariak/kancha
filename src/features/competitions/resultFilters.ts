@@ -26,7 +26,7 @@ export function buildFilterOptions(
   const options: FilterOptions = { specialties: [], categories: {} };
   for (const specialty of specialties) {
     const available = ordered.filter((c) =>
-      withResults.has(pairKey({ specialtyId: specialty.id, categoryId: c.id }))
+      withResults.has(pairKey({ specialtyId: specialty.id, categoryId: c.id })),
     );
     if (available.length > 0) {
       options.specialties.push(specialty);

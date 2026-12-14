@@ -85,15 +85,14 @@ describe("sessionRows", () => {
     const rows = sessionRows(slots);
     expect(
       rows.map((row) => (row.type === "month" ? row.key : `${row.slotName} ${row.session.date}`)),
-    )
-      .toEqual([
-        "month-2026-11",
-        "Mercredi 2026-11-25",
-        "Jeudi 2026-11-26",
-        "month-2026-12",
-        "Mercredi 2026-12-03",
-        "Jeudi 2026-12-03",
-      ]);
+    ).toEqual([
+      "month-2026-11",
+      "Mercredi 2026-11-25",
+      "Jeudi 2026-11-26",
+      "month-2026-12",
+      "Mercredi 2026-12-03",
+      "Jeudi 2026-12-03",
+    ]);
   });
 
   it("marks the first session as the next one", () => {
@@ -309,8 +308,9 @@ describe("sessionSentence", () => {
       { key: key("ok_short"), params: { count: 1 } },
       { key: key("dispo_can_complete"), params: { count: 2 } },
     ]);
-    expect(of({ state: "cancelled_short", counts: { ok: 3, dispo: 0, ko: 2, none: 0 } }))
-      .toEqual([{ key: key("ok_at_deadline"), params: { ok: 3, min: 4 } }]);
+    expect(of({ state: "cancelled_short", counts: { ok: 3, dispo: 0, ko: 2, none: 0 } })).toEqual([
+      { key: key("ok_at_deadline"), params: { ok: 3, min: 4 } },
+    ]);
     expect(of({ state: "cancelled" })).toEqual([{ key: key("cancelled") }]);
   });
 });

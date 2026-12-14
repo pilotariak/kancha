@@ -140,18 +140,16 @@ function SetupScreen({ onStart }: SetupProps) {
                     accessibilityLabel={team.label}
                     testID={team.testID}
                   />
-                  {recent.length > 0
-                    ? (
-                      <FilterChips
-                        options={recent}
-                        value={team.value.trim()}
-                        onChange={team.setValue}
-                        accessibilityLabel={t("score.recent_teams", { team: team.label })}
-                        wrap={column !== undefined}
-                        testID={`${team.testID}-recent`}
-                      />
-                    )
-                    : null}
+                  {recent.length > 0 ? (
+                    <FilterChips
+                      options={recent}
+                      value={team.value.trim()}
+                      onChange={team.setValue}
+                      accessibilityLabel={t("score.recent_teams", { team: team.label })}
+                      wrap={column !== undefined}
+                      testID={`${team.testID}-recent`}
+                    />
+                  ) : null}
                 </View>
               );
             })}
@@ -166,24 +164,22 @@ function SetupScreen({ onStart }: SetupProps) {
                 wrap
                 testID="target"
               />
-              {choice?.kind === "other"
-                ? (
-                  <TextInput
-                    {...targetFocus.focusProps}
-                    style={[styles.input, targetFocus.inputStyle, targetFocus.focusStyle]}
-                    value={choice.text}
-                    onChangeText={(text) => setPicked({ kind: "other", text })}
-                    placeholder={t("score.placeholder_target")}
-                    placeholderTextColor={colors.placeholder}
-                    keyboardType="number-pad"
-                    returnKeyType="done"
-                    // Opened by a press on "other", not when the last target opens it.
-                    autoFocus={picked !== null}
-                    accessibilityLabel={t("score.label_target")}
-                    testID="target-input"
-                  />
-                )
-                : null}
+              {choice?.kind === "other" ? (
+                <TextInput
+                  {...targetFocus.focusProps}
+                  style={[styles.input, targetFocus.inputStyle, targetFocus.focusStyle]}
+                  value={choice.text}
+                  onChangeText={(text) => setPicked({ kind: "other", text })}
+                  placeholder={t("score.placeholder_target")}
+                  placeholderTextColor={colors.placeholder}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  // Opened by a press on "other", not when the last target opens it.
+                  autoFocus={picked !== null}
+                  accessibilityLabel={t("score.label_target")}
+                  testID="target-input"
+                />
+              ) : null}
             </View>
           </View>
         </ScrollView>
@@ -193,9 +189,7 @@ function SetupScreen({ onStart }: SetupProps) {
       <View style={[styles.footer, { paddingBottom: bottom }]}>
         <View style={[styles.footerContent, column]}>
           <Pressable
-            style={(
-              { pressed },
-            ) => [
+            style={({ pressed }) => [
               styles.startBtn,
               !canStart && styles.startBtnDisabled,
               pressed && canStart && styles.startBtnPressed,
@@ -203,9 +197,11 @@ function SetupScreen({ onStart }: SetupProps) {
             onPress={start}
             disabled={!canStart}
             accessibilityRole="button"
-            accessibilityLabel={target === null
-              ? t("score.cta_start")
-              : t("score.cta_start_target_a11y", { count: target })}
+            accessibilityLabel={
+              target === null
+                ? t("score.cta_start")
+                : t("score.cta_start_target_a11y", { count: target })
+            }
             testID="start"
           >
             <Text style={styles.startBtnLabel} numberOfLines={1}>

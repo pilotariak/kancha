@@ -4,7 +4,10 @@ import { parseMatchScore } from "./matchScore";
 describe("parseMatchScore", () => {
   it("reads two sets, one column per set, and names the team that won both", () => {
     expect(parseMatchScore("07/15 04/15")).toEqual({
-      sets: [{ a: 7, b: 15 }, { a: 4, b: 15 }],
+      sets: [
+        { a: 7, b: 15 },
+        { a: 4, b: 15 },
+      ],
       winner: "B",
     });
     expect(parseMatchScore("15/08 15/09")?.winner).toBe("A");
@@ -12,7 +15,11 @@ describe("parseMatchScore", () => {
 
   it("reads three sets and names the team that won two of them", () => {
     expect(parseMatchScore("09/15 15/10 02/10")).toEqual({
-      sets: [{ a: 9, b: 15 }, { a: 15, b: 10 }, { a: 2, b: 10 }],
+      sets: [
+        { a: 9, b: 15 },
+        { a: 15, b: 10 },
+        { a: 2, b: 10 },
+      ],
       winner: "B",
     });
     expect(parseMatchScore("13/15 15/12 10/05")?.winner).toBe("A");
@@ -33,7 +40,10 @@ describe("parseMatchScore", () => {
   });
 
   it("ignores surrounding and repeated whitespace", () => {
-    expect(parseMatchScore("  07/15\t 04/15 ")?.sets).toEqual([{ a: 7, b: 15 }, { a: 4, b: 15 }]);
+    expect(parseMatchScore("  07/15\t 04/15 ")?.sets).toEqual([
+      { a: 7, b: 15 },
+      { a: 4, b: 15 },
+    ]);
   });
 
   it.each([undefined, null, "", "   "])("returns null when the score is missing: %j", (input) => {

@@ -117,7 +117,9 @@ make cf-deploy-web                      # deploy to Cloudflare Pages (project: k
   user-facing strings. Chrome's Intl has no Basque names: the slot screens name weekdays and months from
   `slot.date`, not `Intl.DateTimeFormat`
 - **Data fetching**: use TanStack Query hooks — don't call GraphQL directly from components
-- Formatting: `dprint` (config in `dprint.json`)
+- Formatting: `oxfmt` for TypeScript, JavaScript and JSON (`.oxfmtrc.json`, `bun run format`,
+  `bun run format:check`), `taplo` for TOML (`.taplo.toml`), `rumdl` for Markdown (`.rumdl.toml`).
+  The pre-commit hooks run all three on the staged files
 - Design system documented in `DESIGN.md`
 
 ## Useful Commands

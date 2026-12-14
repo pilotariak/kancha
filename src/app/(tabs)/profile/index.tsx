@@ -106,9 +106,11 @@ function Picker<T extends string>({
         </View>
         <View style={styles.rowRight}>
           <Text style={styles.rowValue}>{value}</Text>
-          {open
-            ? <ChevronUp color={colors.muted} size={16} />
-            : <ChevronDown color={colors.muted} size={16} />}
+          {open ? (
+            <ChevronUp color={colors.muted} size={16} />
+          ) : (
+            <ChevronDown color={colors.muted} size={16} />
+          )}
         </View>
       </Pressable>
 
@@ -216,9 +218,12 @@ export default function AboutScreen() {
                 return (
                   <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
                     {names.name}
-                    {names.localized
-                      ? <Text style={styles.optionSecondary}>{" · "}{names.localized}</Text>
-                      : null}
+                    {names.localized ? (
+                      <Text style={styles.optionSecondary}>
+                        {" · "}
+                        {names.localized}
+                      </Text>
+                    ) : null}
                   </Text>
                 );
               }}

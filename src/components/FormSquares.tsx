@@ -29,10 +29,7 @@ export function FormSquares({ form, size = 10 }: FormSquaresProps) {
       accessibilityLabel={formLabel(form, t)}
     >
       {form.map((result, i) => (
-        <View
-          key={i}
-          style={[square, result === "W" ? styles.squareWin : styles.squareLoss]}
-        />
+        <View key={i} style={[square, result === "W" ? styles.squareWin : styles.squareLoss]} />
       ))}
     </View>
   );

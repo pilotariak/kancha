@@ -70,9 +70,16 @@ interface FollowedCardProps {
   testID: string;
 }
 
-function FollowedCard(
-  { href, icon: Icon, kind, title, specialty, meta, hint, testID }: FollowedCardProps,
-) {
+function FollowedCard({
+  href,
+  icon: Icon,
+  kind,
+  title,
+  specialty,
+  meta,
+  hint,
+  testID,
+}: FollowedCardProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
@@ -89,12 +96,14 @@ function FollowedCard(
       </View>
       <View style={styles.followedBody}>
         <Text style={styles.followedKind}>{kind}</Text>
-        {specialty
-          ? <SpecialtyLabel name={title} textStyle={styles.followedTitle} />
-          : <Text style={styles.followedTitle}>{title}</Text>}
-        {meta
-          ? <Text style={styles.cardMeta}>{meta.map(keepSeasonTogether).join(" · ")}</Text>
-          : null}
+        {specialty ? (
+          <SpecialtyLabel name={title} textStyle={styles.followedTitle} />
+        ) : (
+          <Text style={styles.followedTitle}>{title}</Text>
+        )}
+        {meta ? (
+          <Text style={styles.cardMeta}>{meta.map(keepSeasonTogether).join(" · ")}</Text>
+        ) : null}
       </View>
       <ChevronRight color={colors.muted} size={18} />
     </CardLink>
@@ -218,43 +227,40 @@ export default function CompetitionsListScreen() {
             />
           </View>
         ))}
-        {Array.from(
-          { length: tilesPerRow - row.length },
-          (_, e) => <View key={`empty-${e}`} style={styles.gridCell} />,
-        )}
+        {Array.from({ length: tilesPerRow - row.length }, (_, e) => (
+          <View key={`empty-${e}`} style={styles.gridCell} />
+        ))}
       </View>
     ));
   };
 
   const renderSeasonGrid = (groups: SeasonGroup[], current: SeasonGroup) =>
     toSeasonBlocks(groups).map((block) =>
-      block.kind === "seasons"
-        ? (
-          <View key={`seasons-${block.groups[0].season.start}`} style={styles.grid}>
-            {renderTiles(
-              block.groups.map(({ season, competitions: [{ competition, label }] }) => ({
-                competition,
-                eyebrow: seasonTileName(label, current),
-                title: formatSeason(season),
-              })),
-              "season",
-            )}
-          </View>
-        )
-        : (
-          <View key={`season-${block.group.season.start}`} style={styles.grid}>
-            <Text style={styles.seasonHeading} accessibilityRole="header">
-              {t("competitions.season_heading", { season: formatSeason(block.group.season) })}
-            </Text>
-            {renderTiles(
-              block.group.competitions.map(({ competition, label }) => ({
-                competition,
-                title: label,
-              })),
-              "name",
-            )}
-          </View>
-        )
+      block.kind === "seasons" ? (
+        <View key={`seasons-${block.groups[0].season.start}`} style={styles.grid}>
+          {renderTiles(
+            block.groups.map(({ season, competitions: [{ competition, label }] }) => ({
+              competition,
+              eyebrow: seasonTileName(label, current),
+              title: formatSeason(season),
+            })),
+            "season",
+          )}
+        </View>
+      ) : (
+        <View key={`season-${block.group.season.start}`} style={styles.grid}>
+          <Text style={styles.seasonHeading} accessibilityRole="header">
+            {t("competitions.season_heading", { season: formatSeason(block.group.season) })}
+          </Text>
+          {renderTiles(
+            block.group.competitions.map(({ competition, label }) => ({
+              competition,
+              title: label,
+            })),
+            "name",
+          )}
+        </View>
+      ),
     );
 
   const renderSeasons = () => {
@@ -299,9 +305,11 @@ export default function CompetitionsListScreen() {
                   <Text style={styles.toggleLabel}>
                     {expanded ? t("competitions.fewer_seasons") : t("competitions.all_seasons")}
                   </Text>
-                  {expanded
-                    ? <ChevronUp color={colors.ink} size={18} />
-                    : <ChevronDown color={colors.ink} size={18} />}
+                  {expanded ? (
+                    <ChevronUp color={colors.ink} size={18} />
+                  ) : (
+                    <ChevronDown color={colors.ink} size={18} />
+                  )}
                 </Pressable>
               )}
             </View>
@@ -386,16 +394,20 @@ export default function CompetitionsListScreen() {
             </View>
           )}
 
-          {seasons ? renderSeasons() : list.length > 0 && (
-            <>
-              <SectionHeader
-                eyebrow={t("competitions.all_eyebrow")}
-                title={t("competitions.season_title")}
-                subtitle={t("competitions.season_subtitle")}
-              />
-              <CardGrid columns={columns} style={styles.list}>{list.map(renderCard)}</CardGrid>
-            </>
-          )}
+          {seasons
+            ? renderSeasons()
+            : list.length > 0 && (
+                <>
+                  <SectionHeader
+                    eyebrow={t("competitions.all_eyebrow")}
+                    title={t("competitions.season_title")}
+                    subtitle={t("competitions.season_subtitle")}
+                  />
+                  <CardGrid columns={columns} style={styles.list}>
+                    {list.map(renderCard)}
+                  </CardGrid>
+                </>
+              )}
         </View>
       </ScrollView>
     </SafeAreaView>

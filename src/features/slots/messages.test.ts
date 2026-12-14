@@ -74,13 +74,11 @@ describe("reminderMessage (Relancer)", () => {
     expect(on(6)).toBe("6 OK, complet");
   });
 
-  it.each(
-    [
-      ["en", "3 OK, 4 needed", "Answer before Wednesday 20:00:"],
-      ["es", "3 OK, hacen falta 4", "Responde antes del miércoles 20:00:"],
-      ["eu", "3 Bai, 4 behar dira", "Erantzun asteazkena 20:00 baino lehen:"],
-    ] as const,
-  )("writes it in %s", (lng, count, before) => {
+  it.each([
+    ["en", "3 OK, 4 needed", "Answer before Wednesday 20:00:"],
+    ["es", "3 OK, hacen falta 4", "Responde antes del miércoles 20:00:"],
+    ["eu", "3 Bai, 4 behar dira", "Erantzun asteazkena 20:00 baino lehen:"],
+  ] as const)("writes it in %s", (lng, count, before) => {
     const t = translate(lng);
     const lines = reminderMessage(t, dateNames(t), {
       slotName: SLOT,

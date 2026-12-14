@@ -74,13 +74,14 @@ const ROWS = Object.entries(SPECIALTIES).flatMap(([league, fixtures]) =>
         rest,
       },
     };
-  })
+  }),
 );
 
 describe("splitSpecialtyName", () => {
   it("covers the 38 specialties, 8 disciplines and 3 courts of lcapb, ctpb and lidfpb", () => {
-    expect([SPECIALTIES.lcapb.length, SPECIALTIES.ctpb.length, SPECIALTIES.lidfpb.length])
-      .toEqual([11, 22, 5]);
+    expect([SPECIALTIES.lcapb.length, SPECIALTIES.ctpb.length, SPECIALTIES.lidfpb.length]).toEqual([
+      11, 22, 5,
+    ]);
     expect(new Set(ROWS.map((row) => row.expected.disciplineKey)).size).toBe(8);
     expect(new Set(ROWS.map((row) => row.expected.courtKey)).size).toBe(3);
   });

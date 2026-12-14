@@ -38,7 +38,10 @@ export function parsePlayerTab(param: string | string[] | undefined): PlayerTab 
  * Theo" and "PUCHEUX Theo (E)" give "PT". Null without a name.
  */
 export function playerInitials(name: string | null): string | null {
-  const words = (name ?? "").replace(/\([^)]*\)/g, " ").split(/\s+/).filter(Boolean);
+  const words = (name ?? "")
+    .replace(/\([^)]*\)/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
   if (words.length === 0) return null;
   const last = words.length > 1 ? words[words.length - 1] : "";
   return `${words[0].charAt(0)}${last.charAt(0)}`.toUpperCase();
@@ -115,9 +118,7 @@ export function latestSeason(
           final: r.final,
           isTitle: r.final && r.rank === 1,
           isForfeit: isForfeit(r.phase),
-          record: matches
-            ? matchTotals(matches.filter((m) => entryKey(m.result) === key))
-            : null,
+          record: matches ? matchTotals(matches.filter((m) => entryKey(m.result) === key)) : null,
         };
       }),
   };
@@ -236,9 +237,11 @@ export function playerTitles(
     .filter((r) => r.final && r.rank === 1)
     .map((ranking) => {
       const key = entryKey(ranking);
-      const final = matches?.find((m) =>
-        m.outcome === "won" && parsePhase(m.result.phase).type === "F"
-        && entryKey(m.result) === key
+      const final = matches?.find(
+        (m) =>
+          m.outcome === "won"
+          && parsePhase(m.result.phase).type === "F"
+          && entryKey(m.result) === key,
       );
       return { ranking, final: final ?? null };
     });
@@ -292,8 +295,13 @@ export function matchSeasons(matches: readonly PlayerMatch[]): SeasonMatches[] {
       seasons.set(competition.id, season);
     }
     const key = entryKey(match.result);
-    const group = season.groups.get(key)
-      ?? { key, specialty, category, record: matchTotals([]), matches: [] };
+    const group = season.groups.get(key) ?? {
+      key,
+      specialty,
+      category,
+      record: matchTotals([]),
+      matches: [],
+    };
     group.matches.push(match);
     season.groups.set(key, group);
   }

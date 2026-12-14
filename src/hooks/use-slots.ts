@@ -281,10 +281,8 @@ export const useAddMember = (slotId: string) =>
   useSlotChange(slotId, (name: string) => pikApi.addMember(slotId, name));
 
 export const useUpdateMember = (slotId: string) =>
-  useSlotChange(
-    slotId,
-    ({ memberId, changes }: { memberId: string; changes: MemberChanges }) =>
-      pikApi.updateMember(slotId, memberId, changes),
+  useSlotChange(slotId, ({ memberId, changes }: { memberId: string; changes: MemberChanges }) =>
+    pikApi.updateMember(slotId, memberId, changes),
   );
 
 export const useReleaseName = (slotId: string) =>
@@ -362,9 +360,8 @@ function keepSummary(
   key: readonly unknown[],
   summary: SessionSummary,
 ) {
-  queryClient.setQueryData<SessionDetail>(
-    key,
-    (current) => (current ? { ...current, ...summary } : current),
+  queryClient.setQueryData<SessionDetail>(key, (current) =>
+    current ? { ...current, ...summary } : current,
   );
 }
 
@@ -373,10 +370,7 @@ function keepSummary(
  * slot's sessions in the Créneaux list and the session screen, all under `slot(id)`, and /me,
  * whose cards show the player's own answer and the next session's state.
  */
-const invalidateSessionViews = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  slotId: string,
-) =>
+const invalidateSessionViews = (queryClient: ReturnType<typeof useQueryClient>, slotId: string) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: slotKeys.slot(slotId) }),
     queryClient.invalidateQueries({ queryKey: slotKeys.mine }),

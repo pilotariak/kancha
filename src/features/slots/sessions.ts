@@ -89,15 +89,14 @@ export function sessionRows(slots: readonly SlotSessions[]): SessionListRow[] {
     .flatMap(({ slot, sessions }) =>
       sessions.flatMap((session) => {
         const date = parseIsoDate(session.date);
-        return date
-          ? [{ date, slot, session, timeFrom: slot.schedule.time_from }]
-          : [];
-      })
+        return date ? [{ date, slot, session, timeFrom: slot.schedule.time_from }] : [];
+      }),
     )
-    .sort((a, b) =>
-      compareDates(a.date, b.date)
-      || (a.timeFrom < b.timeFrom ? -1 : a.timeFrom > b.timeFrom ? 1 : 0)
-      || a.slot.name.localeCompare(b.slot.name)
+    .sort(
+      (a, b) =>
+        compareDates(a.date, b.date)
+        || (a.timeFrom < b.timeFrom ? -1 : a.timeFrom > b.timeFrom ? 1 : 0)
+        || a.slot.name.localeCompare(b.slot.name),
     );
 
   const rows: SessionListRow[] = [];
@@ -146,20 +145,19 @@ const GROUP_ORDER: readonly AnswerGroupKey[] = ["ok", "dispo", "ko", "none"];
  * The names of a session grouped by answer: OK, Dispo, KO, then the members who did not answer.
  * Each group keeps pik's order, by answer time; every group is there, empty or not.
  */
-export function answerGroups(
-  session: Pick<SessionDetail, "answers" | "no_answer">,
-): AnswerGroup[] {
+export function answerGroups(session: Pick<SessionDetail, "answers" | "no_answer">): AnswerGroup[] {
   return GROUP_ORDER.map((key) => ({
     key,
-    members: key === "none"
-      ? session.no_answer.map(({ member_id, name, me }) => ({
-        memberId: member_id,
-        name: name ?? null,
-        me,
-      }))
-      : session.answers
-        .filter((answer) => answer.status === key)
-        .map(({ member_id, name, me }) => ({ memberId: member_id, name: name ?? null, me })),
+    members:
+      key === "none"
+        ? session.no_answer.map(({ member_id, name, me }) => ({
+            memberId: member_id,
+            name: name ?? null,
+            me,
+          }))
+        : session.answers
+            .filter((answer) => answer.status === key)
+            .map(({ member_id, name, me }) => ({ memberId: member_id, name: name ?? null, me })),
   }));
 }
 
@@ -190,9 +188,8 @@ export function withAnswer<T extends Pick<SessionDetail, "answers" | "no_answer"
   // pik lists OK, then Dispo, then KO: the new answer goes last of its status.
   const rank = (answer: Pick<AnswerView, "status">) => GROUP_ORDER.indexOf(answer.status);
   const at = others.findIndex((answer) => rank(answer) > rank(moved));
-  const answers = at < 0
-    ? [...others, moved]
-    : [...others.slice(0, at), moved, ...others.slice(at)];
+  const answers =
+    at < 0 ? [...others, moved] : [...others.slice(0, at), moved, ...others.slice(at)];
   return {
     ...session,
     answers,
@@ -211,10 +208,12 @@ export function nextSession<T extends Pick<SessionSummary, "date" | "cancelled">
 ): T | null {
   const after = parseIsoDate(date);
   if (!after) return null;
-  return sessions
-    .map((session) => ({ session, day: parseIsoDate(session.date) }))
-    .filter(({ session, day }) => day && !session.cancelled && compareDates(day, after) > 0)
-    .sort((a, b) => compareDates(a.day as CivilDate, b.day as CivilDate))[0]?.session ?? null;
+  return (
+    sessions
+      .map((session) => ({ session, day: parseIsoDate(session.date) }))
+      .filter(({ session, day }) => day && !session.cancelled && compareDates(day, after) > 0)
+      .sort((a, b) => compareDates(a.day as CivilDate, b.day as CivilDate))[0]?.session ?? null
+  );
 }
 
 /** Which answers a player can give: pik takes only `ko` after the deadline, none once cancelled. */

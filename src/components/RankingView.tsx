@@ -94,34 +94,34 @@ function RankingTableRow({
     <>
       <View style={styles.top}>
         <View style={styles.rankCell}>
-          {row.isChampion
-            ? <Trophy color={colors.amber} size={18} />
-            : <Text style={styles.rankNumber}>{row.rank}</Text>}
+          {row.isChampion ? (
+            <Trophy color={colors.amber} size={18} />
+          ) : (
+            <Text style={styles.rankNumber}>{row.rank}</Text>
+          )}
         </View>
         <View style={styles.names}>
           {row.players.map((p) => (
-            <Text key={p.licence} style={styles.playerName}>{playerName(p, t)}</Text>
+            <Text key={p.licence} style={styles.playerName}>
+              {playerName(p, t)}
+            </Text>
           ))}
         </View>
-        {record
-          ? (
-            <View style={styles.recordCell}>
-              <Text style={[styles.record, played === 0 && styles.recordNone]}>
-                {played === 0 ? "—" : `${record.wins}-${record.losses}`}
-              </Text>
-              {record.form.length > 0 ? <FormSquares form={record.form} /> : null}
-            </View>
-          )
-          : null}
-        {several
-          ? (
-            <View style={[styles.chevron, open && styles.chevronOpen]}>
-              <ChevronDown color={colors.muted} size={16} />
-            </View>
-          )
-          : chevronSlot
-          ? <View style={styles.chevron} />
-          : null}
+        {record ? (
+          <View style={styles.recordCell}>
+            <Text style={[styles.record, played === 0 && styles.recordNone]}>
+              {played === 0 ? "—" : `${record.wins}-${record.losses}`}
+            </Text>
+            {record.form.length > 0 ? <FormSquares form={record.form} /> : null}
+          </View>
+        ) : null}
+        {several ? (
+          <View style={[styles.chevron, open && styles.chevronOpen]}>
+            <ChevronDown color={colors.muted} size={16} />
+          </View>
+        ) : chevronSlot ? (
+          <View style={styles.chevron} />
+        ) : null}
       </View>
       <View style={styles.meta}>
         <ClubLink club={{ id: row.clubId, name: row.clubName }} textStyle={styles.clubName} />
@@ -139,38 +139,34 @@ function RankingTableRow({
 
   return (
     <View style={[!first && styles.rowLine]} testID={`ranking-row-${row.id}`}>
-      {single || several
-        ? (
-          <Pressable
-            onPress={() => (single ? openPlayer(single.licence) : setOpen(!open))}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            accessibilityHint={t(single ? "player.open_hint" : "ranking.players_hint")}
-            aria-expanded={several ? open : undefined}
-            style={(state: InteractionState) => [
-              styles.row,
-              (state.pressed || state.hovered) && styles.rowPressed,
-              showsFocusRing(state) && [interaction.focusRing, styles.rowFocus],
-            ]}
-            testID={single
-              ? `ranking-player-${single.licence}`
-              : `ranking-row-toggle-${row.id}`}
-          >
-            {summary}
-          </Pressable>
-        )
-        : (
-          <View style={styles.row} accessible accessibilityLabel={label} role="group">
-            {summary}
-          </View>
-        )}
-      {several && open
-        ? (
-          <View style={styles.players}>
-            {row.players.map((p) => <PlayerLink key={p.licence} player={p} />)}
-          </View>
-        )
-        : null}
+      {single || several ? (
+        <Pressable
+          onPress={() => (single ? openPlayer(single.licence) : setOpen(!open))}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityHint={t(single ? "player.open_hint" : "ranking.players_hint")}
+          aria-expanded={several ? open : undefined}
+          style={(state: InteractionState) => [
+            styles.row,
+            (state.pressed || state.hovered) && styles.rowPressed,
+            showsFocusRing(state) && [interaction.focusRing, styles.rowFocus],
+          ]}
+          testID={single ? `ranking-player-${single.licence}` : `ranking-row-toggle-${row.id}`}
+        >
+          {summary}
+        </Pressable>
+      ) : (
+        <View style={styles.row} accessible accessibilityLabel={label} role="group">
+          {summary}
+        </View>
+      )}
+      {several && open ? (
+        <View style={styles.players}>
+          {row.players.map((p) => (
+            <PlayerLink key={p.licence} player={p} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -219,13 +215,15 @@ export function RankingView({ competitionId, specialtyId, categoryId }: RankingV
             <Text style={styles.teamsCount}>
               {t("ranking.teams_count", { count: rows.length })}
             </Text>
-            {ranking?.status === "final"
-              ? <StatusPill label={t("ranking.final")} tone="dark" />
-              : <StatusPill label={t("ranking.provisional")} tone="soft" />}
+            {ranking?.status === "final" ? (
+              <StatusPill label={t("ranking.final")} tone="dark" />
+            ) : (
+              <StatusPill label={t("ranking.provisional")} tone="soft" />
+            )}
           </View>
-          {ranking?.status === "provisional"
-            ? <Text style={styles.statusNote}>{t("ranking.provisional_note")}</Text>
-            : null}
+          {ranking?.status === "provisional" ? (
+            <Text style={styles.statusNote}>{t("ranking.provisional_note")}</Text>
+          ) : null}
         </View>
       )}
 
@@ -242,9 +240,9 @@ export function RankingView({ competitionId, specialtyId, categoryId }: RankingV
       {isError && (
         <View style={styles.errorBox} accessibilityRole="alert">
           <Text style={styles.errorTitle}>{t("ranking.error_load")}</Text>
-          {error instanceof Error && error.message
-            ? <Text style={styles.errorDetail}>{error.message}</Text>
-            : null}
+          {error instanceof Error && error.message ? (
+            <Text style={styles.errorDetail}>{error.message}</Text>
+          ) : null}
           <Pressable
             style={styles.retryButton}
             onPress={() => refetch()}
@@ -253,9 +251,11 @@ export function RankingView({ competitionId, specialtyId, categoryId }: RankingV
             accessibilityLabel={t("error.retry")}
             accessibilityState={{ busy: isRefetching, disabled: isRefetching }}
           >
-            {isRefetching
-              ? <ActivityIndicator color={colors.red} size="small" />
-              : <RotateCcw color={colors.red} size={14} />}
+            {isRefetching ? (
+              <ActivityIndicator color={colors.red} size="small" />
+            ) : (
+              <RotateCcw color={colors.red} size={14} />
+            )}
             <Text style={styles.retryLabel}>{t("error.retry")}</Text>
           </Pressable>
         </View>

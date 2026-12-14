@@ -27,51 +27,53 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      screenOptions={rail
-        ? {
-          headerShown: false,
-          // The material variant is only valid with a left or right position.
-          tabBarPosition: "left",
-          tabBarVariant: "material",
-          tabBarLabelPosition: "below-icon",
-          tabBarActiveTintColor: colors.red,
-          tabBarInactiveTintColor: colors.text,
-          tabBarActiveBackgroundColor: colors.redSoft,
-          tabBarStyle: {
-            width: RAIL_WIDTH,
-            minWidth: RAIL_WIDTH,
-            paddingTop: LOGO_TOP + LOGO_SIZE + LOGO_BOTTOM,
-            paddingStart: 8,
-            paddingEnd: 8,
-            backgroundColor: colors.tabBar,
-            borderRightColor: colors.tabBarBorder,
-          },
-          // The tab bar has no header slot: the logo sits on its background layer, and
-          // paddingTop moves the tabs below it.
-          tabBarBackground: () => (
-            <View style={styles.logo}>
-              <KanchaLogo size={LOGO_SIZE} variant="tile" />
-            </View>
-          ),
-          tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
-        }
-        : {
-          headerShown: false,
-          tabBarActiveTintColor: colors.red,
-          tabBarInactiveTintColor: colors.tabIconInactive,
-          tabBarStyle: {
-            backgroundColor: colors.tabBar,
-            borderTopColor: colors.tabBarBorder,
-            // The default 49px bar clips the 12px label under its 8px bottom padding. A custom
-            // height replaces the default one as-is, so it must include the bottom inset.
-            height: 64 + insets.bottom,
-          },
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: "700",
-            paddingBottom: 8,
-          },
-        }}
+      screenOptions={
+        rail
+          ? {
+              headerShown: false,
+              // The material variant is only valid with a left or right position.
+              tabBarPosition: "left",
+              tabBarVariant: "material",
+              tabBarLabelPosition: "below-icon",
+              tabBarActiveTintColor: colors.red,
+              tabBarInactiveTintColor: colors.text,
+              tabBarActiveBackgroundColor: colors.redSoft,
+              tabBarStyle: {
+                width: RAIL_WIDTH,
+                minWidth: RAIL_WIDTH,
+                paddingTop: LOGO_TOP + LOGO_SIZE + LOGO_BOTTOM,
+                paddingStart: 8,
+                paddingEnd: 8,
+                backgroundColor: colors.tabBar,
+                borderRightColor: colors.tabBarBorder,
+              },
+              // The tab bar has no header slot: the logo sits on its background layer, and
+              // paddingTop moves the tabs below it.
+              tabBarBackground: () => (
+                <View style={styles.logo}>
+                  <KanchaLogo size={LOGO_SIZE} variant="tile" />
+                </View>
+              ),
+              tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
+            }
+          : {
+              headerShown: false,
+              tabBarActiveTintColor: colors.red,
+              tabBarInactiveTintColor: colors.tabIconInactive,
+              tabBarStyle: {
+                backgroundColor: colors.tabBar,
+                borderTopColor: colors.tabBarBorder,
+                // The default 49px bar clips the 12px label under its 8px bottom padding. A custom
+                // height replaces the default one as-is, so it must include the bottom inset.
+                height: 64 + insets.bottom,
+              },
+              tabBarLabelStyle: {
+                fontSize: 12,
+                fontWeight: "700",
+                paddingBottom: 8,
+              },
+            }
+      }
     >
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen

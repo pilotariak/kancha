@@ -65,12 +65,12 @@ describe("parsePhase", () => {
     expect(parsePhase("T 1")).toEqual({ type: "other", number: 0 });
   });
 
-  it.each(FFPB_PHASES)("reads the FFPB phase %s as round %s, without a match number", (
-    phase,
-    type,
-  ) => {
-    expect(parsePhase(phase)).toEqual({ type, number: 0 });
-  });
+  it.each(FFPB_PHASES)(
+    "reads the FFPB phase %s as round %s, without a match number",
+    (phase, type) => {
+      expect(parsePhase(phase)).toEqual({ type, number: 0 });
+    },
+  );
 
   it("reads a pool match of FFPB as the pool round, not as the pool's number", () => {
     // The pool comes from Result.pool: "Poule 12" is no twelfth match.

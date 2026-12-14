@@ -13,9 +13,8 @@ import {
   useFavouritesStore,
 } from "./favourites-store";
 
-jest.mock(
-  "@react-native-async-storage/async-storage",
-  () => jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 // Figures from Frontis, league lcapb.
@@ -39,14 +38,16 @@ describe("favourites lists", () => {
     expect(all).toEqual({
       clubs: [{ id: "4063", name: "AMIS DE LA PEL.BASQUE-LE HAILLAN" }],
       players: [{ licence: "066629", name: "PUCHEUX Theo" }],
-      categories: [{
-        competitionId: "502",
-        competitionName: "Championnat CCAPB 2025-2026",
-        specialtyId: "136",
-        specialtyName: "Mur à Gauche / P.G. Creuse Masculin Individuel",
-        categoryId: "1573",
-        categoryName: "1ère Série",
-      }],
+      categories: [
+        {
+          competitionId: "502",
+          competitionName: "Championnat CCAPB 2025-2026",
+          specialtyId: "136",
+          specialtyName: "Mur à Gauche / P.G. Creuse Masculin Individuel",
+          categoryId: "1573",
+          categoryName: "1ère Série",
+        },
+      ],
     });
     expect(hasFavourites(all)).toBe(true);
     expect(hasFavourites(NO_FAVOURITES)).toBe(false);
@@ -198,14 +199,16 @@ describe("useFavouritesStore", () => {
           lcapb: {
             clubs: [{ id: "4063", name: "AMIS DE LA PEL.BASQUE-LE HAILLAN" }],
             players: [{ licence: "066629", name: "PUCHEUX Theo" }],
-            categories: [{
-              competitionId: "502",
-              competitionName: "Championnat CCAPB 2025-2026",
-              specialtyId: "136",
-              specialtyName: "Mur à Gauche / P.G. Creuse Masculin Individuel",
-              categoryId: "1573",
-              categoryName: "1ère Série",
-            }],
+            categories: [
+              {
+                competitionId: "502",
+                competitionName: "Championnat CCAPB 2025-2026",
+                specialtyId: "136",
+                specialtyName: "Mur à Gauche / P.G. Creuse Masculin Individuel",
+                categoryId: "1573",
+                categoryName: "1ère Série",
+              },
+            ],
           },
           lidfpb: { clubs: [], players: [{ licence: "012345", name: null }], categories: [] },
         },

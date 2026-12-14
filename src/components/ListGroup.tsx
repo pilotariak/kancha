@@ -22,7 +22,9 @@ export function ListGroup({ title, children, testID }: ListGroupProps) {
   const rows = React.Children.toArray(children);
   return (
     <View style={styles.group} testID={testID}>
-      <Text style={styles.title} accessibilityRole="header">{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
       <View style={styles.card}>
         {rows.map((row, index) => (
           <React.Fragment key={React.isValidElement(row) ? row.key : index}>

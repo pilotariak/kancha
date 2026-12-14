@@ -136,10 +136,16 @@ describe("buildPlayerStats", () => {
   it("names a partner from any ranking that does", () => {
     const { partners } = buildPlayerStats(ME, [
       ranking("1", {
-        players: [{ licence: ME, name: "ETXEBERRI Ane" }, { licence: PARTNER, name: null }],
+        players: [
+          { licence: ME, name: "ETXEBERRI Ane" },
+          { licence: PARTNER, name: null },
+        ],
       }),
       ranking("2", {
-        players: [{ licence: ME, name: "ETXEBERRI Ane" }, { licence: PARTNER, name: "  " }],
+        players: [
+          { licence: ME, name: "ETXEBERRI Ane" },
+          { licence: PARTNER, name: "  " },
+        ],
       }),
       ranking("3", { competition: SEASON_2025 }),
     ]);
@@ -176,7 +182,10 @@ describe("buildPlayerStats", () => {
       ranking("3", { club: { id: "1", name: "Club Ane" }, competition: SEASON_2025 }),
       ranking("4", { club: { id: "2", name: "Club Berri" }, competition: SEASON_2024 }),
     ]);
-    expect(clubs).toEqual([{ id: "2", name: "Club Berri" }, { id: "1", name: "Club Ane" }]);
+    expect(clubs).toEqual([
+      { id: "2", name: "Club Berri" },
+      { id: "1", name: "Club Ane" },
+    ]);
   });
 
   it("groups the history by season in API order, not by competition id", () => {
@@ -197,7 +206,10 @@ describe("buildPlayerStats", () => {
         final: false,
         phase: "Finale",
         category: { id: "2", name: "2ème Série" },
-        players: [{ licence: ME, name: "ETXEBERRI Ane" }, { licence: PARTNER, name: " " }],
+        players: [
+          { licence: ME, name: "ETXEBERRI Ane" },
+          { licence: PARTNER, name: " " },
+        ],
       }),
       ranking("2", { rank: 5, phase: "FORFAIT" }),
     ]);

@@ -32,10 +32,9 @@ export function CardGrid({ columns, style, children }: CardGridProps) {
               {item}
             </View>
           ))}
-          {Array.from(
-            { length: columns - row.length },
-            (_, e) => <View key={`empty-${e}`} style={styles.cell} />,
-          )}
+          {Array.from({ length: columns - row.length }, (_, e) => (
+            <View key={`empty-${e}`} style={styles.cell} />
+          ))}
         </View>
       ))}
     </View>

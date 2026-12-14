@@ -47,9 +47,10 @@ export function gauge({ ok, dispo, minPlayers, places }: GaugeInput): Gauge {
     dispoEnd: (okDrawn + dispoDrawn) / scale,
     minAt: min / scale,
     waiting: Math.max(0, okCount - scale),
-    ticks: scale <= MAX_TICKS
-      ? Array.from({ length: scale - 1 }, (_, index) => (index + 1) / scale)
-      : [],
+    ticks:
+      scale <= MAX_TICKS
+        ? Array.from({ length: scale - 1 }, (_, index) => (index + 1) / scale)
+        : [],
   };
 }
 

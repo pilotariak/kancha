@@ -86,8 +86,9 @@ describe("resultLink", () => {
 
 describe("displayLink", () => {
   it("drops the scheme and lets the query break between parameters", () => {
-    expect(displayLink("https://kancha.pilotariak.com/competitions/details?id=502&categoryId=1"))
-      .toBe("kancha.pilotariak.com/competitions/details?​id=502&​categoryId=1");
+    expect(
+      displayLink("https://kancha.pilotariak.com/competitions/details?id=502&categoryId=1"),
+    ).toBe("kancha.pilotariak.com/competitions/details?​id=502&​categoryId=1");
   });
 });
 
@@ -123,8 +124,7 @@ describe("resultCardData", () => {
         },
       ],
       linkLabel: "Results on Kancha",
-      link:
-        "https://kancha.pilotariak.com/competitions/details?id=502&specialtyId=136&categoryId=1573",
+      link: "https://kancha.pilotariak.com/competitions/details?id=502&specialtyId=136&categoryId=1573",
       fileName: "kancha-result-9786",
     });
   });
@@ -154,8 +154,9 @@ describe("resultCardData", () => {
   });
 
   it("gives no card for a match without a score", async () => {
-    expect(resultCardData({ ...FINAL, scores: undefined }, await translator("en"), "en"))
-      .toBeNull();
+    expect(
+      resultCardData({ ...FINAL, scores: undefined }, await translator("en"), "en"),
+    ).toBeNull();
   });
 });
 

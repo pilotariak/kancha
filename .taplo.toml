@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+exclude = ["**/node_modules/**", "**/.expo/**", "**/android/**", "**/ios/**"]
+
+[formatting]
+column_width = 100
+indent_string = "  "
+# Keep arrays written on several lines as they are.
+array_auto_collapse = false

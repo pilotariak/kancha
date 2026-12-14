@@ -52,9 +52,15 @@ interface SelectFieldProps<T extends SelectOption> {
  * line and opens the full list in a sheet from the bottom of the screen.
  * `renderOption` draws the options otherwise, on several lines if need be.
  */
-export function SelectField<T extends SelectOption>(
-  { label, hint, options, value, onChange, renderOption, testID }: SelectFieldProps<T>,
-) {
+export function SelectField<T extends SelectOption>({
+  label,
+  hint,
+  options,
+  value,
+  onChange,
+  renderOption,
+  testID,
+}: SelectFieldProps<T>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -79,17 +85,15 @@ export function SelectField<T extends SelectOption>(
         accessibilityHint={hint}
         testID={testID}
       >
-        {renderOption && selected
-          ? (
-            <View style={styles.valueBox}>
-              {renderOption(selected, { inField: true, textStyle: styles.valueText })}
-            </View>
-          )
-          : (
-            <Text style={[styles.valueBox, styles.valueText]} numberOfLines={1}>
-              {selected?.name ?? ""}
-            </Text>
-          )}
+        {renderOption && selected ? (
+          <View style={styles.valueBox}>
+            {renderOption(selected, { inField: true, textStyle: styles.valueText })}
+          </View>
+        ) : (
+          <Text style={[styles.valueBox, styles.valueText]} numberOfLines={1}>
+            {selected?.name ?? ""}
+          </Text>
+        )}
         <ChevronDown color={colors.muted} size={18} />
       </Pressable>
 
@@ -108,7 +112,9 @@ export function SelectField<T extends SelectOption>(
               { paddingBottom: 12 + insets.bottom },
             ]}
           >
-            <Text style={styles.sheetTitle} accessibilityRole="header">{label}</Text>
+            <Text style={styles.sheetTitle} accessibilityRole="header">
+              {label}
+            </Text>
             <ScrollView accessibilityRole="radiogroup">
               {options.map((option) => {
                 const active = option.id === value;
@@ -129,26 +135,24 @@ export function SelectField<T extends SelectOption>(
                     accessibilityLabel={option.name}
                     testID={testID ? `${testID}-option-${option.id}` : undefined}
                   >
-                    {renderOption
-                      ? (
-                        <View style={styles.optionBox}>
-                          {renderOption(option, {
-                            inField: false,
-                            textStyle: [styles.optionLabel, active && styles.optionLabelActive],
-                          })}
-                        </View>
-                      )
-                      : (
-                        <Text
-                          style={[
-                            styles.optionBox,
-                            styles.optionLabel,
-                            active && styles.optionLabelActive,
-                          ]}
-                        >
-                          {option.name}
-                        </Text>
-                      )}
+                    {renderOption ? (
+                      <View style={styles.optionBox}>
+                        {renderOption(option, {
+                          inField: false,
+                          textStyle: [styles.optionLabel, active && styles.optionLabelActive],
+                        })}
+                      </View>
+                    ) : (
+                      <Text
+                        style={[
+                          styles.optionBox,
+                          styles.optionLabel,
+                          active && styles.optionLabelActive,
+                        ]}
+                      >
+                        {option.name}
+                      </Text>
+                    )}
                     {active ? <Check color={colors.ink} size={18} strokeWidth={3} /> : null}
                   </Pressable>
                 );

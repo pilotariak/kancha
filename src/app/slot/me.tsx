@@ -40,17 +40,17 @@ export default function PersonalLinkScreen() {
       backLabel={t("common.back")}
       testID="personal-link-screen"
     >
-      {!secret.ready
-        ? <Centered label={t("common.loading")} />
-        : web
-        ? <WebNotice />
-        : !secret.token
-        ? (
-          <SlotNotice title={t("slot.me_screen.invalid_title")} testID="personal-link-invalid">
-            {t("slot.me_screen.invalid_text")}
-          </SlotNotice>
-        )
-        : <RestoreFromLink token={secret.token} />}
+      {!secret.ready ? (
+        <Centered label={t("common.loading")} />
+      ) : web ? (
+        <WebNotice />
+      ) : !secret.token ? (
+        <SlotNotice title={t("slot.me_screen.invalid_title")} testID="personal-link-invalid">
+          {t("slot.me_screen.invalid_text")}
+        </SlotNotice>
+      ) : (
+        <RestoreFromLink token={secret.token} />
+      )}
     </SlotPage>
   );
 }
@@ -101,20 +101,18 @@ function RestoreFromLink({ token }: { token: string }) {
   }
   if (linked.isPending) return <Centered label={t("slot.me_screen.checking")} />;
   if (linked.isError) {
-    return isPikFailure(linked.error, "unauthorized")
-      ? (
-        <SlotNotice title={t("slot.me_screen.unknown_title")} testID="personal-link-unknown">
-          {t("slot.me_screen.unknown_text")}
-        </SlotNotice>
-      )
-      : (
-        <SlotErrorBox
-          title={t("slot.me_screen.check_error")}
-          error={linked.error}
-          onRetry={() => void linked.refetch()}
-          retrying={linked.isRefetching}
-        />
-      );
+    return isPikFailure(linked.error, "unauthorized") ? (
+      <SlotNotice title={t("slot.me_screen.unknown_title")} testID="personal-link-unknown">
+        {t("slot.me_screen.unknown_text")}
+      </SlotNotice>
+    ) : (
+      <SlotErrorBox
+        title={t("slot.me_screen.check_error")}
+        error={linked.error}
+        onRetry={() => void linked.refetch()}
+        retrying={linked.isRefetching}
+      />
+    );
   }
 
   const slots = linked.data.slots;
@@ -141,28 +139,28 @@ function RestoreFromLink({ token }: { token: string }) {
         ))}
       </SlotCardBox>
 
-      {sameDevice
-        ? <SlotNotice testID="personal-link-same">{t("slot.me_screen.same_device")}</SlotNotice>
-        : (
-          <>
-            {replaced > 0 && (
-              <SlotNotice title={t("slot.me_screen.replace_title")} testID="personal-link-replace">
-                {t("slot.me_screen.replace_warning", { count: replaced })}
-              </SlotNotice>
-            )}
-            {!!adopt.error && (
-              <SlotErrorBox title={t("slot.me_screen.check_error")} error={adopt.error} />
-            )}
-            <Paragraph>{t("slot.me_screen.use_hint")}</Paragraph>
-            <SlotButton
-              label={t("slot.me_screen.use")}
-              tone="primary"
-              busy={adopt.isPending}
-              onPress={() => adopt.mutate(token)}
-              testID="personal-link-use"
-            />
-          </>
-        )}
+      {sameDevice ? (
+        <SlotNotice testID="personal-link-same">{t("slot.me_screen.same_device")}</SlotNotice>
+      ) : (
+        <>
+          {replaced > 0 && (
+            <SlotNotice title={t("slot.me_screen.replace_title")} testID="personal-link-replace">
+              {t("slot.me_screen.replace_warning", { count: replaced })}
+            </SlotNotice>
+          )}
+          {!!adopt.error && (
+            <SlotErrorBox title={t("slot.me_screen.check_error")} error={adopt.error} />
+          )}
+          <Paragraph>{t("slot.me_screen.use_hint")}</Paragraph>
+          <SlotButton
+            label={t("slot.me_screen.use")}
+            tone="primary"
+            busy={adopt.isPending}
+            onPress={() => adopt.mutate(token)}
+            testID="personal-link-use"
+          />
+        </>
+      )}
     </>
   );
 }

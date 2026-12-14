@@ -44,8 +44,8 @@ interface ResultFiltersData {
 
 export const competitionsApi = {
   list: (): Promise<Competition[]> =>
-    graphqlRequest<{ competitions: Competition[] }>(LIST_COMPETITIONS).then(
-      (d) => d.competitions.filter((c) => c.enabled !== false),
+    graphqlRequest<{ competitions: Competition[] }>(LIST_COMPETITIONS).then((d) =>
+      d.competitions.filter((c) => c.enabled !== false),
     ),
 
   get: (id: string): Promise<Competition> =>

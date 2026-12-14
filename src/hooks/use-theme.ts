@@ -24,7 +24,11 @@ export function useTheme(): Theme {
   // mode, so it is always light. While React hydrates that HTML, the server
   // snapshot (false) keeps the client on light too; React then re-renders with
   // the real scheme. Native never hydrates, so it always reads true.
-  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
 
   return useMemo(() => {
     const resolved: ColorScheme = mode === "system" ? (system ?? "light") : mode;

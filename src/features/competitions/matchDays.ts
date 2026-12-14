@@ -47,7 +47,7 @@ export function groupByDay<T extends DatedMatch>(
       days.set(key, day);
     }
     return [...days].sort(([, a], [, b]) =>
-      a.date && b.date ? comparePlainDates(a.date, b.date) : a.date ? -1 : b.date ? 1 : 0
+      a.date && b.date ? comparePlainDates(a.date, b.date) : a.date ? -1 : b.date ? 1 : 0,
     );
   });
 
@@ -68,7 +68,7 @@ export function groupByDay<T extends DatedMatch>(
         open: !date || !lastPlayed || isToday || comparePlainDates(date, lastPlayed) >= 0,
         results,
       };
-    })
+    }),
   );
 }
 
@@ -83,9 +83,7 @@ export interface ListedMatch<T extends DatedMatch = Result> {
  * each, so the list shows them without a day to open. They keep the order of the days, the
  * matches whose date is to come last.
  */
-export function listMatches<T extends DatedMatch>(
-  days: readonly MatchDay<T>[],
-): ListedMatch<T>[] {
+export function listMatches<T extends DatedMatch>(days: readonly MatchDay<T>[]): ListedMatch<T>[] {
   return days.flatMap((day) => day.results.map((result) => ({ result, today: day.today })));
 }
 
@@ -96,7 +94,10 @@ export function listMatches<T extends DatedMatch>(
 export function formatMatchDay(date: PlainDate, locale: string): string {
   // Local midnight, so the calendar day never shifts with the time zone.
   const local = new Date(date.year, date.month - 1, date.day);
-  const text = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" })
-    .format(local);
+  const text = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(local);
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }

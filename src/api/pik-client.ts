@@ -274,15 +274,13 @@ export function createPikClient({ fetch, baseUrl, tokens, timeoutMs = 15_000 }: 
      */
     async slotSessions(slotId: string, range: { from?: string; to?: string } = {}) {
       const params = Object.entries(range).flatMap(([name, value]) =>
-        value ? [`${name}=${encodeURIComponent(value)}`] : []
+        value ? [`${name}=${encodeURIComponent(value)}`] : [],
       );
       const search = params.length > 0 ? `?${params.join("&")}` : "";
       const token = tokens ? await tokens.get() : null;
-      return request<SessionList>(
-        "GET",
-        `/slots/${encodeURIComponent(slotId)}/sessions${search}`,
-        { token },
-      );
+      return request<SessionList>("GET", `/slots/${encodeURIComponent(slotId)}/sessions${search}`, {
+        token,
+      });
     },
 
     // ── Joining with an invite link (kancha ADR-0002) ─────────────────────────
@@ -304,12 +302,16 @@ export function createPikClient({ fetch, baseUrl, tokens, timeoutMs = 15_000 }: 
     ): Promise<Omit<Joined, "player_token">> {
       const path = `/join/${encodeURIComponent(code)}`;
       const token = await stored();
-      const joined = "memberId" in choice
-        ? await request<Joined>("POST", `${path}/claim`, {
-          body: { member_id: choice.memberId },
-          token,
-        })
-        : await request<Joined>("POST", `${path}/members`, { body: { name: choice.name }, token });
+      const joined =
+        "memberId" in choice
+          ? await request<Joined>("POST", `${path}/claim`, {
+              body: { member_id: choice.memberId },
+              token,
+            })
+          : await request<Joined>("POST", `${path}/members`, {
+              body: { name: choice.name },
+              token,
+            });
       return keep(joined);
     },
 

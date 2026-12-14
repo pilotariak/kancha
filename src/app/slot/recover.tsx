@@ -41,8 +41,8 @@ export default function RecoveryLinkScreen() {
     if (web && redeem.isSuccess) router.replace("/(tabs)/slot");
   }, [web, redeem.isSuccess]);
 
-  const gone = isPikFailure(redeem.error, "recovery-link-gone")
-    || isPikFailure(redeem.error, "not-found");
+  const gone =
+    isPikFailure(redeem.error, "recovery-link-gone") || isPikFailure(redeem.error, "not-found");
 
   const body = () => {
     if (!secret.ready) return <Centered label={t("common.loading")} />;

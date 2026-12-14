@@ -19,7 +19,9 @@ export function nameKey(name: string): string {
  * BAD_USER_INPUT, so don't send it.
  */
 export function searchWords(query: string): string[] {
-  return nameKey(query).split(" ").filter((word) => word.length >= 2);
+  return nameKey(query)
+    .split(" ")
+    .filter((word) => word.length >= 2);
 }
 
 /** Frontis's rule: every word is a substring of the name, in any order. */

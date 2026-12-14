@@ -20,14 +20,16 @@ interface SpecialtyLabelProps {
  * A specialty name in two lines: the court, small and muted, above the discipline and the rest,
  * each after its pictogram. A name that does not split shows whole, in `textStyle`.
  */
-export function SpecialtyLabel(
-  { name, textStyle, numberOfLines, testID }: SpecialtyLabelProps,
-) {
+export function SpecialtyLabel({ name, textStyle, numberOfLines, testID }: SpecialtyLabelProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const split = splitSpecialtyName(name);
   if (!split) {
-    return <Text style={textStyle} numberOfLines={numberOfLines} testID={testID}>{name}</Text>;
+    return (
+      <Text style={textStyle} numberOfLines={numberOfLines} testID={testID}>
+        {name}
+      </Text>
+    );
   }
 
   const Discipline = PICTOGRAMS[split.disciplineKey];
@@ -38,7 +40,9 @@ export function SpecialtyLabel(
         <View style={styles.courtPictogram}>
           {Court ? <Court color={colors.muted} size={16} /> : null}
         </View>
-        <Text style={styles.court} testID={testID && `${testID}-court`}>{split.court}</Text>
+        <Text style={styles.court} testID={testID && `${testID}-court`}>
+          {split.court}
+        </Text>
       </View>
       <View style={styles.line}>
         <Discipline color={colors.ink} size={20} />

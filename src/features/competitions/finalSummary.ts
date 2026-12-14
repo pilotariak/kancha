@@ -111,7 +111,7 @@ export function finalSummary(results: readonly Result[]): FinalSummary | null {
     winners: team(final, won),
     runnerUp: team(final, OTHER[won]),
     sets: score.sets.map((set) =>
-      won === "A" ? { winners: set.a, runnerUp: set.b } : { winners: set.b, runnerUp: set.a }
+      won === "A" ? { winners: set.a, runnerUp: set.b } : { winners: set.b, runnerUp: set.a },
     ),
     date: final.dateMatch ? parsePlainDate(final.dateMatch) : null,
     semiFinalists,

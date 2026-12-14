@@ -163,11 +163,13 @@ export const useFavouritesStore = create<FavouritesState>()(
 // ─── Selectors ────────────────────────────────────────────────────────────────
 
 export const selectLeagueFavourites =
-  (leagueId: string | null) => (state: FavouritesState): LeagueFavourites =>
+  (leagueId: string | null) =>
+  (state: FavouritesState): LeagueFavourites =>
     (leagueId ? state.byLeague[leagueId] : undefined) ?? NO_FAVOURITES;
 
 export const selectIsFollowed =
-  (leagueId: string | null, ref: FavouriteRef) => (state: FavouritesState): boolean =>
+  (leagueId: string | null, ref: FavouriteRef) =>
+  (state: FavouritesState): boolean =>
     isFollowed(selectLeagueFavourites(leagueId)(state), ref);
 
 const subscribeHydration = (onChange: () => void) =>

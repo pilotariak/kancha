@@ -18,7 +18,7 @@ export interface Category {
 
 export const categoriesApi = {
   list: (): Promise<Category[]> =>
-    graphqlRequest<{ categories: Category[] }>(LIST_CATEGORIES).then(
-      (d) => d.categories.filter((c) => c.enabled !== false),
+    graphqlRequest<{ categories: Category[] }>(LIST_CATEGORIES).then((d) =>
+      d.categories.filter((c) => c.enabled !== false),
     ),
 };

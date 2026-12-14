@@ -46,7 +46,7 @@ export function FollowButton({ favourite, name, testID }: FollowButtonProps) {
         styles.button,
         followed && styles.buttonOn,
         (state.hovered || state.pressed)
-        && (followed ? styles.buttonOnActive : styles.buttonActive),
+          && (followed ? styles.buttonOnActive : styles.buttonActive),
         showsFocusRing(state) && styles.focusRing,
       ]}
       onPress={() => toggle(leagueId, favourite)}

@@ -13,12 +13,7 @@ export default function ModalScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
-    <Modal
-      animationType="fade"
-      transparent
-      visible
-      onRequestClose={() => router.back()}
-    >
+    <Modal animationType="fade" transparent visible onRequestClose={() => router.back()}>
       <Pressable style={styles.overlay} onPress={() => router.back()}>
         <Pressable
           style={styles.card}
@@ -39,25 +34,23 @@ export default function ModalScreen() {
               </View>
             </PressableScale>
           </View>
-          <Text style={styles.title} accessibilityRole="header">Club alerts</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            Club alerts
+          </Text>
           <Text style={styles.description}>
             Court 2 needs a score confirmation before the evening update is published.
           </Text>
           <View style={styles.alertItem}>
             <View style={styles.alertCopy}>
               <Text style={styles.alertTitle}>Txapelketa 2026</Text>
-              <Text style={styles.alertMeta}>
-                Pool A · Match sheet missing referee signature
-              </Text>
+              <Text style={styles.alertMeta}>Pool A · Match sheet missing referee signature</Text>
             </View>
             <StatusPill label="Action" tone="red" />
           </View>
           <View style={styles.alertItem}>
             <View style={styles.alertCopy}>
               <Text style={styles.alertTitle}>Pilotariak Open</Text>
-              <Text style={styles.alertMeta}>
-                10 teams seeded · scheduling preview generated
-              </Text>
+              <Text style={styles.alertMeta}>10 teams seeded · scheduling preview generated</Text>
             </View>
             <StatusPill label="Ready" tone="green" />
           </View>

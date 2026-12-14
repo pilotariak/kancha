@@ -49,10 +49,11 @@ export const candidateSlots = (
   slots: readonly SlotCard[],
   preview: Pick<JoinPreview, "name" | "weekday" | "time_from">,
 ) =>
-  slots.filter((slot) =>
-    slot.name === preview.name
-    && slot.schedule.weekday === preview.weekday
-    && slot.schedule.time_from === preview.time_from
+  slots.filter(
+    (slot) =>
+      slot.name === preview.name
+      && slot.schedule.weekday === preview.weekday
+      && slot.schedule.time_from === preview.time_from,
   );
 
 /** pik takes the code in any case. */
@@ -65,11 +66,7 @@ export const myName = (slot: Pick<SlotDetail, "me" | "members">) =>
 
 // ── Organizer actions ─────────────────────────────────────────────────────────
 
-export type MemberAction =
-  | "make_organizer"
-  | "remove_organizer"
-  | "recovery_link"
-  | "release_name";
+export type MemberAction = "make_organizer" | "remove_organizer" | "recovery_link" | "release_name";
 
 /**
  * The actions an organizer has on a member of the list, none on their own name. A name nobody

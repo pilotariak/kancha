@@ -35,16 +35,16 @@ export function clubMatches(results: readonly Result[], clubId: string): ClubMat
     if (!inA && !inB) continue;
     const score = parseMatchScore(result.scores);
     // Between two of its teams, the club takes the winner's side: its sets read 35-33, not 33-35.
-    const side: Side = inA && inB ? score?.winner ?? "A" : inA ? "A" : "B";
+    const side: Side = inA && inB ? (score?.winner ?? "A") : inA ? "A" : "B";
     const outcome: ClubOutcome = !score
       ? "unplayed"
       : !score.winner
-      ? "even"
-      : inA && inB
-      ? "internal"
-      : score.winner === side
-      ? "won"
-      : "lost";
+        ? "even"
+        : inA && inB
+          ? "internal"
+          : score.winner === side
+            ? "won"
+            : "lost";
     matches.push({
       result,
       side,
@@ -52,8 +52,8 @@ export function clubMatches(results: readonly Result[], clubId: string): ClubMat
       opponent: side === "A" ? result.clubB : result.clubA,
       sets: score
         ? score.sets.map((s) =>
-          side === "A" ? { club: s.a, opponent: s.b } : { club: s.b, opponent: s.a }
-        )
+            side === "A" ? { club: s.a, opponent: s.b } : { club: s.b, opponent: s.a },
+          )
         : null,
     });
   }
@@ -88,8 +88,10 @@ export function seasonSummary(matches: readonly ClubMatch[]): SeasonSummary {
  * title. A final without a score, or with level sets, is no title.
  */
 export function isTitle(match: ClubMatch): boolean {
-  return parsePhase(match.result.phase).type === "F"
-    && (match.outcome === "won" || match.outcome === "internal");
+  return (
+    parsePhase(match.result.phase).type === "F"
+    && (match.outcome === "won" || match.outcome === "internal")
+  );
 }
 
 type EntryFields = Pick<Result, "competition" | "specialty" | "category">;
@@ -99,8 +101,11 @@ const byName = (a?: { name: string }, b?: { name: string }) =>
 
 /** By competition, then specialty, then category: "1ère Série" before "2ème Série". */
 function byEntry(a: EntryFields, b: EntryFields): number {
-  return byName(a.competition, b.competition) || byName(a.specialty, b.specialty)
-    || byName(a.category, b.category);
+  return (
+    byName(a.competition, b.competition)
+    || byName(a.specialty, b.specialty)
+    || byName(a.category, b.category)
+  );
 }
 
 /** The finals the club won, in the order of the entries. */
@@ -124,8 +129,15 @@ export function clubEntries(matches: readonly ClubMatch[]): ClubEntry[] {
   for (const match of matches) {
     const { competition, specialty, category } = match.result;
     const key = [competition.id, specialty.id, category?.id ?? ""].join("/");
-    const entry = entries.get(key)
-      ?? { key, competition, specialty, category, matches: 0, furthest: null, title: false };
+    const entry = entries.get(key) ?? {
+      key,
+      competition,
+      specialty,
+      category,
+      matches: 0,
+      furthest: null,
+      title: false,
+    };
     entry.matches += 1;
     // "other" sorts after the final in ROUND_ORDER: a phase the parser does not know is no round.
     const { type } = parsePhase(match.result.phase);

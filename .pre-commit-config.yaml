@@ -33,13 +33,25 @@ repos:
     args: []
 - repo: local
   hooks:
-  - id: dprint
-    name: "📝 Dprint / Formatting"
-    entry: dprint fmt --allow-no-files
+  - id: oxfmt
+    name: "📝 Oxfmt / Format TypeScript, JavaScript and JSON"
+    entry: bunx --no-install oxfmt --no-error-on-unmatched-pattern
     language: system
     pass_filenames: true
-    files: \.(tsx?|jsx?|json|md)$
+    files: \.(tsx?|jsx?|json)$
     args: []
+- repo: https://github.com/ComPWA/taplo-pre-commit
+  rev: v0.9.3
+  hooks:
+  - id: taplo-format
+    name: "📝 Taplo / Format TOML"
+    stages: [pre-commit]
+- repo: https://github.com/rvben/rumdl-pre-commit
+  rev: v0.4.2
+  hooks:
+  - id: rumdl-fmt
+    name: "📝 Rumdl / Format Markdown"
+    stages: [pre-commit]
 # CI/CD
 - repo: https://github.com/python-jsonschema/check-jsonschema
   rev: 0.33.3

@@ -28,18 +28,24 @@ describe("groupByDay", () => {
     const [days] = groupByDay([pools], now);
     expect(days.map((d) => d.key)).toEqual(["2026-09-06", "2026-09-13"]);
     expect(days[0].date).toEqual({ year: 2026, month: 9, day: 6 });
-    expect(ids(days)).toEqual([["p1", "p2", "p3"], ["p4", "p5", "p6"]]);
+    expect(ids(days)).toEqual([
+      ["p1", "p2", "p3"],
+      ["p4", "p5", "p6"],
+    ]);
   });
 
   it("orders the days by date and keeps the order of the matches within a day", () => {
-    const [days] = groupByDay([
+    const [days] = groupByDay(
       [
-        match("b", "13/09/2026"),
-        match("a", "06/09/2026"),
-        match("c", "13/09/2026"),
-        match("d", "04/10/2025"),
+        [
+          match("b", "13/09/2026"),
+          match("a", "06/09/2026"),
+          match("c", "13/09/2026"),
+          match("d", "04/10/2025"),
+        ],
       ],
-    ], now);
+      now,
+    );
     expect(days.map((d) => d.key)).toEqual(["2025-10-04", "2026-09-06", "2026-09-13"]);
     expect(ids(days)).toEqual([["d"], ["a"], ["b", "c"]]);
   });
@@ -50,14 +56,10 @@ describe("groupByDay", () => {
   });
 
   it("puts the matches without a readable date in a last group", () => {
-    const [days] = groupByDay([
-      [
-        match("none"),
-        match("blank", ""),
-        match("tbd", "TBD"),
-        match("dated", "13/09/2026"),
-      ],
-    ], now);
+    const [days] = groupByDay(
+      [[match("none"), match("blank", ""), match("tbd", "TBD"), match("dated", "13/09/2026")]],
+      now,
+    );
     expect(days.map((d) => d.key)).toEqual(["2026-09-13", "later"]);
     expect(days[1].date).toBeNull();
     expect(days[1].today).toBe(false);
@@ -65,11 +67,14 @@ describe("groupByDay", () => {
   });
 
   it("returns one list per round, so a day shared by two rounds shows in both", () => {
-    const rounds = groupByDay([
-      [match("p1", "25/10/2026", "35/21")],
-      [match("d1", "25/10/2026", "35/20"), match("d2", "31/10/2026")],
-      [],
-    ], now);
+    const rounds = groupByDay(
+      [
+        [match("p1", "25/10/2026", "35/21")],
+        [match("d1", "25/10/2026", "35/20"), match("d2", "31/10/2026")],
+        [],
+      ],
+      now,
+    );
     expect(rounds.map(ids)).toEqual([[["p1"]], [["d1"], ["d2"]], []]);
   });
 
@@ -94,21 +99,24 @@ describe("groupByDay", () => {
     });
 
     it("keeps the days after the most recent one with a score open, played or not", () => {
-      const [days] = groupByDay([[
-        ...pools,
-        match("p7", "20/09/2026"),
-        match("p10", "27/12/2026"),
-        match("later"),
-      ]], now);
+      const [days] = groupByDay(
+        [[...pools, match("p7", "20/09/2026"), match("p10", "27/12/2026"), match("later")]],
+        now,
+      );
       expect(open(days)).toEqual(["2026-09-13", "2026-09-20", "2026-12-27", "later"]);
     });
 
     it("keeps today open, even before the most recent day with a score", () => {
-      const [days] = groupByDay([[
-        match("a", "13/11/2026", "35/20"),
-        match("b", "20/11/2026"),
-        match("c", "27/11/2026", "35/30"),
-      ]], now);
+      const [days] = groupByDay(
+        [
+          [
+            match("a", "13/11/2026", "35/20"),
+            match("b", "20/11/2026"),
+            match("c", "27/11/2026", "35/30"),
+          ],
+        ],
+        now,
+      );
       expect(days.map((d) => [d.key, d.today, d.open])).toEqual([
         ["2026-11-13", false, false],
         ["2026-11-20", true, true],
@@ -117,20 +125,24 @@ describe("groupByDay", () => {
     });
 
     it("counts a day as played when one of its matches has a score that reads as sets", () => {
-      const [days] = groupByDay([[
-        match("a", "06/09/2026", "35/25"),
-        match("b", "13/09/2026", "forfait"),
-        match("c", "13/09/2026"),
-      ]], now);
+      const [days] = groupByDay(
+        [
+          [
+            match("a", "06/09/2026", "35/25"),
+            match("b", "13/09/2026", "forfait"),
+            match("c", "13/09/2026"),
+          ],
+        ],
+        now,
+      );
       expect(open(days)).toEqual(["2026-09-06", "2026-09-13"]);
     });
 
     it("keeps every day open before the first score", () => {
-      const [days] = groupByDay([[
-        match("a", "06/09/2026"),
-        match("b", "13/09/2026"),
-        match("c"),
-      ]], now);
+      const [days] = groupByDay(
+        [[match("a", "06/09/2026"), match("b", "13/09/2026"), match("c")]],
+        now,
+      );
       expect(open(days)).toEqual(["2026-09-06", "2026-09-13", "later"]);
     });
 
@@ -151,8 +163,9 @@ describe("groupByDay", () => {
 describe("formatMatchDay", () => {
   // ICU versions differ in spaces and words (Basque in Node and Bun), so compare with Intl itself.
   const long = (locale: string, date: Date) =>
-    new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" })
-      .format(date);
+    new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(
+      date,
+    );
   const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
   it.each(["en", "fr", "es", "eu"])("writes the weekday, day and month in full in %s", (locale) => {

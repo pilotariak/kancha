@@ -136,8 +136,8 @@ function JoinFlow({ code }: { code: string }) {
   }, [isIn]);
 
   const goneLink = preview.isError && isPikFailure(preview.error, "not-found");
-  const title = preview.data?.name
-    ?? t(goneLink ? "slot.join_flow.gone_title" : "slot.join_flow.title");
+  const title =
+    preview.data?.name ?? t(goneLink ? "slot.join_flow.gone_title" : "slot.join_flow.title");
 
   const body = () => {
     if (preview.isPending) return <Centered label={t("slot.join_flow.loading")} />;
@@ -196,17 +196,18 @@ function JoinFlow({ code }: { code: string }) {
     return (
       <>
         <PreviewCard preview={slot} names={names} />
-        {recognized.isPending
-          ? <Centered label={t("slot.join_flow.checking")} />
-          : (
-            <WhoAreYou
-              preview={slot}
-              busy={join.isPending}
-              error={join.error}
-              onJoin={(choice, name) =>
-                join.mutate({ code, choice }, { onSuccess: () => setJoinedAs(name) })}
-            />
-          )}
+        {recognized.isPending ? (
+          <Centered label={t("slot.join_flow.checking")} />
+        ) : (
+          <WhoAreYou
+            preview={slot}
+            busy={join.isPending}
+            error={join.error}
+            onJoin={(choice, name) =>
+              join.mutate({ code, choice }, { onSuccess: () => setJoinedAs(name) })
+            }
+          />
+        )}
       </>
     );
   };
@@ -215,9 +216,9 @@ function JoinFlow({ code }: { code: string }) {
     <SlotPage
       eyebrow={t("slot.join_flow.eyebrow")}
       title={title}
-      subtitle={preview.data
-        ? formatSchedule(t, names, locale, previewSchedule(preview.data))
-        : undefined}
+      subtitle={
+        preview.data ? formatSchedule(t, names, locale, previewSchedule(preview.data)) : undefined
+      }
       backLabel={t("common.back")}
       loading={preview.isPending}
       testID="join-screen"
@@ -233,12 +234,13 @@ const previewSchedule = (preview: JoinPreview) => ({
   interval_weeks: preview.interval_weeks,
 });
 
-function PreviewCard(
-  { preview, names }: {
-    preview: JoinPreview;
-    names: ReturnType<typeof dateNames>;
-  },
-) {
+function PreviewCard({
+  preview,
+  names,
+}: {
+  preview: JoinPreview;
+  names: ReturnType<typeof dateNames>;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -248,9 +250,9 @@ function PreviewCard(
       <View style={styles.infoRow}>
         <MapPin color={colors.muted} size={15} />
         <Text style={styles.infoText}>
-          {`${preview.venue} · ${
-            t(`slot.court.${preview.court}`, { defaultValue: preview.court })
-          }`}
+          {`${preview.venue} · ${t(`slot.court.${preview.court}`, {
+            defaultValue: preview.court,
+          })}`}
         </Text>
       </View>
       <View style={styles.infoRow}>
@@ -269,14 +271,17 @@ function PreviewCard(
 
 const OWN_NAME = "own-name";
 
-function WhoAreYou(
-  { preview, busy, error, onJoin }: {
-    preview: JoinPreview;
-    busy: boolean;
-    error: unknown;
-    onJoin: (choice: JoinChoice, name: string) => void;
-  },
-) {
+function WhoAreYou({
+  preview,
+  busy,
+  error,
+  onJoin,
+}: {
+  preview: JoinPreview;
+  busy: boolean;
+  error: unknown;
+  onJoin: (choice: JoinChoice, name: string) => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -287,11 +292,14 @@ function WhoAreYou(
 
   // A name taken, or a list closed, meanwhile: the preview comes back without it.
   const free = preview.free_names;
-  const selection = selected === OWN_NAME
-    ? (canAddName(preview) ? OWN_NAME : null)
-    : free.some((name) => name.member_id === selected)
-    ? selected
-    : null;
+  const selection =
+    selected === OWN_NAME
+      ? canAddName(preview)
+        ? OWN_NAME
+        : null
+      : free.some((name) => name.member_id === selected)
+        ? selected
+        : null;
   const freeChoice = free.find((name) => name.member_id === selection);
   const problem = selection === OWN_NAME ? nameProblem(ownName, free) : undefined;
 
@@ -306,8 +314,8 @@ function WhoAreYou(
   const label = freeChoice
     ? t("slot.join_flow.its_me", { name: freeChoice.name })
     : selection === OWN_NAME && !problem
-    ? t("slot.join_flow.join_as", { name: normalizeName(ownName) })
-    : t("slot.join_flow.pick_first");
+      ? t("slot.join_flow.join_as", { name: normalizeName(ownName) })
+      : t("slot.join_flow.pick_first");
 
   const submit = () => {
     if (freeChoice) {
@@ -322,12 +330,13 @@ function WhoAreYou(
     onJoin({ name }, name);
   };
 
-  const problemText = problem && checked
-    ? t(`slot.join_flow.name_errors.${problem.code}`, {
-      max: NAME_MAX,
-      name: normalizeName(ownName),
-    })
-    : null;
+  const problemText =
+    problem && checked
+      ? t(`slot.join_flow.name_errors.${problem.code}`, {
+          max: NAME_MAX,
+          name: normalizeName(ownName),
+        })
+      : null;
 
   return (
     <SlotCardBox>
@@ -404,15 +413,19 @@ function WhoAreYou(
   );
 }
 
-function Option(
-  { label, selected, onPress, icon, testID }: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-    icon?: React.ReactNode;
-    testID?: string;
-  },
-) {
+function Option({
+  label,
+  selected,
+  onPress,
+  icon,
+  testID,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  icon?: React.ReactNode;
+  testID?: string;
+}) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const interaction = useInteractionStyles();

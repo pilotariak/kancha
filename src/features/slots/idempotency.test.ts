@@ -24,7 +24,7 @@ describe("creationKey", () => {
 describe("stableJson", () => {
   it("sorts keys at every level and drops undefined values", () => {
     expect(stableJson({ b: 1, a: { d: [2, { f: null, e: "x" }], c: undefined } })).toBe(
-      "{\"a\":{\"d\":[2,{\"e\":\"x\",\"f\":null}]},\"b\":1}",
+      '{"a":{"d":[2,{"e":"x","f":null}]},"b":1}',
     );
   });
 });

@@ -127,22 +127,21 @@ function RoundHeader({ type, count }: { type: PhaseType; count: number | null })
     <View style={styles.roundDivider}>
       <View style={styles.roundDividerLine} />
       <View
-        style={[styles.roundDividerPill, {
-          backgroundColor: colors.pill,
-          borderColor: colors.border,
-        }]}
+        style={[
+          styles.roundDividerPill,
+          {
+            backgroundColor: colors.pill,
+            borderColor: colors.border,
+          },
+        ]}
       >
         <Icon color={colors.icon} size={13} />
         <Text style={[styles.roundDividerLabel, { color: colors.label }]}>
           {t(`rounds.${type}`)}
         </Text>
-        {count === null
-          ? null
-          : (
-            <Text style={[styles.roundDividerCount, { color: colors.count }]}>
-              {count}
-            </Text>
-          )}
+        {count === null ? null : (
+          <Text style={[styles.roundDividerCount, { color: colors.count }]}>{count}</Text>
+        )}
       </View>
       <View style={styles.roundDividerLine} />
     </View>
@@ -189,9 +188,10 @@ function useGroupTitle(group: StripGroup): { title: string; count: string | null
   let title: string;
   if (isPool(group)) {
     const pool = t("details.pool", { number: group.number });
-    title = group.poolPhase === null
-      ? pool
-      : `${t("details.pool_phase", { number: group.poolPhase })}, ${pool}`;
+    title =
+      group.poolPhase === null
+        ? pool
+        : `${t("details.pool_phase", { number: group.poolPhase })}, ${pool}`;
   } else if (group.date) {
     // The language the strings resolved to, so a "de" device gets an English date too.
     title = formatMatchDay(group.date, i18n.resolvedLanguage ?? "en");
@@ -208,14 +208,17 @@ const ShareIcon = Platform.OS === "android" ? Share2 : Share;
  * card, its date in a pool card, both in a knockout round. A match with a score has a Share button at the end of its
  * label line, which shares it as an image.
  */
-function MatchRow(
-  { result, label, phaseType, onShare }: {
-    result: Result;
-    label: string;
-    phaseType: PhaseType;
-    onShare: (result: Result) => void;
-  },
-) {
+function MatchRow({
+  result,
+  label,
+  phaseType,
+  onShare,
+}: {
+  result: Result;
+  label: string;
+  phaseType: PhaseType;
+  onShare: (result: Result) => void;
+}) {
   const { t } = useTranslation();
   const { colors: theme } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -230,24 +233,22 @@ function MatchRow(
         <Text style={[styles.matchPhase, isFinal && { color: colors.label }]} numberOfLines={1}>
           {label}
         </Text>
-        {canShareResult(result)
-          ? (
-            <Pressable
-              onPress={() => onShare(result)}
-              accessibilityRole="button"
-              accessibilityLabel={t("share.result_a11y", { teamA, teamB })}
-              hitSlop={6}
-              style={(state: InteractionState) => [
-                styles.shareButton,
-                (state.pressed || state.hovered) && styles.shareButtonActive,
-                showsFocusRing(state) && interaction.focusRing,
-              ]}
-              testID={`share-result-${result.id}`}
-            >
-              <ShareIcon color={theme.muted} size={16} />
-            </Pressable>
-          )
-          : null}
+        {canShareResult(result) ? (
+          <Pressable
+            onPress={() => onShare(result)}
+            accessibilityRole="button"
+            accessibilityLabel={t("share.result_a11y", { teamA, teamB })}
+            hitSlop={6}
+            style={(state: InteractionState) => [
+              styles.shareButton,
+              (state.pressed || state.hovered) && styles.shareButtonActive,
+              showsFocusRing(state) && interaction.focusRing,
+            ]}
+            testID={`share-result-${result.id}`}
+          >
+            <ShareIcon color={theme.muted} size={16} />
+          </Pressable>
+        ) : null}
       </View>
       <TeamRows result={result} isFinal={isFinal} size="card" />
     </View>
@@ -258,14 +259,17 @@ function MatchRow(
  * The matches of a card, `columns` to a row, split by hairlines, so a match keeps a phone card's
  * width in the grid. A short last row keeps empty cells.
  */
-function MatchGrid<T>(
-  { items, columns, itemKey, children }: {
-    items: readonly T[];
-    columns: number;
-    itemKey: (item: T) => string;
-    children: (item: T) => ReactNode;
-  },
-) {
+function MatchGrid<T>({
+  items,
+  columns,
+  itemKey,
+  children,
+}: {
+  items: readonly T[];
+  columns: number;
+  itemKey: (item: T) => string;
+  children: (item: T) => ReactNode;
+}) {
   const styles = useThemedStyles(makeStyles);
   const rows: T[][] = [];
   for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
@@ -279,10 +283,9 @@ function MatchGrid<T>(
               {children(item)}
             </View>
           ))}
-          {Array.from(
-            { length: columns - row.length },
-            (_, e) => <View key={`empty-${e}`} style={styles.dayCell} />,
-          )}
+          {Array.from({ length: columns - row.length }, (_, e) => (
+            <View key={`empty-${e}`} style={styles.dayCell} />
+          ))}
         </View>
       ))}
     </>
@@ -294,13 +297,15 @@ function MatchGrid<T>(
  * match is labelled with its place in the round and its date ("Quart de finale 2 · mar. 3
  * févr."), "today" on the day; the only match of a round has no number.
  */
-function KnockoutRoundCard(
-  { group, columns, onShare }: {
-    group: KnockoutRound;
-    columns: number;
-    onShare: (result: Result) => void;
-  },
-) {
+function KnockoutRoundCard({
+  group,
+  columns,
+  onShare,
+}: {
+  group: KnockoutRound;
+  columns: number;
+  onShare: (result: Result) => void;
+}) {
   const { t, i18n } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   const phaseColors = usePhaseColors()[group.round];
@@ -309,8 +314,8 @@ function KnockoutRoundCard(
   const label = ({ result, today }: ListedMatch) => {
     const date = today
       ? t("details.today")
-      : formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en")
-        ?? t("details.date_to_come");
+      : (formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en")
+        ?? t("details.date_to_come"));
     return `${matchPhaseLabel(result.phase, t, alone)} · ${date}`;
   };
 
@@ -336,19 +341,26 @@ function KnockoutRoundCard(
  * The matches of one day or one pool in one card, under a header that collapses them to one
  * line. Its matches lie `columns` to a row (see `MatchGrid`).
  */
-function MatchGroupCard(
-  { group, phaseType, columns, open, onToggle, reduceMotion, cardRef, onShare }: {
-    group: MatchGroup;
-    phaseType: PhaseType;
-    columns: number;
-    open: boolean;
-    onToggle: () => void;
-    reduceMotion: boolean;
-    /** The card, measured to show the day or pool under the pinned filters. */
-    cardRef: Ref<View>;
-    onShare: (result: Result) => void;
-  },
-) {
+function MatchGroupCard({
+  group,
+  phaseType,
+  columns,
+  open,
+  onToggle,
+  reduceMotion,
+  cardRef,
+  onShare,
+}: {
+  group: MatchGroup;
+  phaseType: PhaseType;
+  columns: number;
+  open: boolean;
+  onToggle: () => void;
+  reduceMotion: boolean;
+  /** The card, measured to show the day or pool under the pinned filters. */
+  cardRef: Ref<View>;
+  onShare: (result: Result) => void;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -362,8 +374,8 @@ function MatchGroupCard(
   // In a pool card, the matches of several days: each shows its date.
   const label = (result: Result) =>
     pool
-      ? formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en")
-        ?? t("details.date_to_come")
+      ? (formatMatchDate(result.dateMatch, i18n.resolvedLanguage ?? "en")
+        ?? t("details.date_to_come"))
       : matchPhaseLabel(result.phase, t);
   // By key: a pool's number repeats across pool phases.
   const kind = pool ? "pool" : "day";
@@ -429,22 +441,20 @@ function MatchGroupCard(
           <ChevronDown color={colors.muted} size={18} />
         </Animated.View>
       </Pressable>
-      {open
-        ? (
-          <Animated.View style={{ opacity: progress }}>
-            <MatchGrid items={group.results} columns={columns} itemKey={(result) => result.id}>
-              {(result) => (
-                <MatchRow
-                  result={result}
-                  label={label(result)}
-                  phaseType={phaseType}
-                  onShare={onShare}
-                />
-              )}
-            </MatchGrid>
-          </Animated.View>
-        )
-        : null}
+      {open ? (
+        <Animated.View style={{ opacity: progress }}>
+          <MatchGrid items={group.results} columns={columns} itemKey={(result) => result.id}>
+            {(result) => (
+              <MatchRow
+                result={result}
+                label={label(result)}
+                phaseType={phaseType}
+                onShare={onShare}
+              />
+            )}
+          </MatchGrid>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -470,9 +480,9 @@ function DayStrip({ group, inset }: { group: StripGroup; inset: ViewStyle }) {
         {title}
         {count === null ? null : <Text style={styles.dayCount}>{` · ${count}`}</Text>}
       </Text>
-      {!isKnockout(group) && group.today
-        ? <StatusPill label={t("details.today")} tone="green" />
-        : null}
+      {!isKnockout(group) && group.today ? (
+        <StatusPill label={t("details.today")} tone="green" />
+      ) : null}
     </View>
   );
 }
@@ -514,28 +524,29 @@ const BAR_FADE = 24;
  * results scroll, and a header that grew would move them. In the filter column layout, where
  * there are no `children`, it sits right under the bar.
  */
-function PinnedHeader(
-  { bar, opacity, children, strip }: {
-    /** The `collapsed` ScreenHeader. */
-    bar: ReactElement;
-    opacity: Animated.AnimatedInterpolation<number> | number;
-    children?: ReactNode;
-    /** The current day strip, positioned on its own. */
-    strip?: ReactNode;
-  },
-) {
+function PinnedHeader({
+  bar,
+  opacity,
+  children,
+  strip,
+}: {
+  /** The `collapsed` ScreenHeader. */
+  bar: ReactElement;
+  opacity: Animated.AnimatedInterpolation<number> | number;
+  children?: ReactNode;
+  /** The current day strip, positioned on its own. */
+  strip?: ReactNode;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View>
       <Animated.View style={[styles.barUnderlay, { opacity }]}>{bar}</Animated.View>
-      {children
-        ? (
-          <View style={styles.pinnedBody}>
-            {children}
-            <Animated.View style={[styles.pinnedEdge, { opacity }]} />
-          </View>
-        )
-        : null}
+      {children ? (
+        <View style={styles.pinnedBody}>
+          {children}
+          <Animated.View style={[styles.pinnedEdge, { opacity }]} />
+        </View>
+      ) : null}
       {strip}
     </View>
   );
@@ -592,9 +603,10 @@ export default function CompetitionDetailsScreen() {
   );
   // Undefined until the options and the saved pairs load; null when the
   // competition has no results to pick from.
-  const selection = storeReady && options
-    ? resolveSelection(options, { specialtyId, categoryId }, lastViewed)
-    : undefined;
+  const selection =
+    storeReady && options
+      ? resolveSelection(options, { specialtyId, categoryId }, lastViewed)
+      : undefined;
   const nextSpecialtyId = selection?.specialtyId;
   const nextCategoryId = selection?.categoryId;
 
@@ -623,8 +635,8 @@ export default function CompetitionDetailsScreen() {
   // The pair on screen, with the names the followed list shows offline.
   const specialtyName = specialties?.find((s) => s.id === specialtyId)?.name;
   const categoryName = categories?.find((c) => c.id === categoryId)?.name;
-  const follow = competition && specialtyId && specialtyName && categoryId && categoryName
-    ? (
+  const follow =
+    competition && specialtyId && specialtyName && categoryId && categoryName ? (
       <FollowButton
         favourite={{
           kind: "category",
@@ -638,8 +650,7 @@ export default function CompetitionDetailsScreen() {
         name={`${specialtyName}, ${categoryName}`}
         testID="category-follow"
       />
-    )
-    : null;
+    ) : null;
   const rounds = useMemo(() => (results ? groupByRound(results) : []), [results]);
   // The list view splits each group round by match day, and the pool round by pool when it has
   // several. A knockout round lists its matches, with no day to open; the bracket keeps the
@@ -694,10 +705,14 @@ export default function CompetitionDetailsScreen() {
   function selectSpecialty(next: string) {
     if (!options) return;
     // Keep the category when the new specialty has results in it.
-    const pair = resolveSelection(options, { specialtyId: next }, {
-      specialtyId: next,
-      categoryId: categoryId ?? "",
-    });
+    const pair = resolveSelection(
+      options,
+      { specialtyId: next },
+      {
+        specialtyId: next,
+        categoryId: categoryId ?? "",
+      },
+    );
     router.setParams(pair ? { ...pair } : { specialtyId: next });
   }
 
@@ -734,7 +749,7 @@ export default function CompetitionDetailsScreen() {
           inputRange: [start, start + BAR_FADE / 2],
           outputRange: [0, 1],
           extrapolate: "clamp",
-        })
+        }),
       ),
     [scrollY, collapseAt],
   );
@@ -752,19 +767,22 @@ export default function CompetitionDetailsScreen() {
   const dayTops = useRef<{ key: string; top: number }[]>([]);
   const lastScrollY = useRef(0);
   const [currentDay, setCurrentDay] = useState<string | null>(null);
-  const pickDay = useCallback((y: number) => {
-    lastScrollY.current = y;
-    const covered = y - collapseAt;
-    const tops = dayTops.current;
-    let key: string | null = null;
-    if (bandHeight && tops.length > 0 && tops[0].top < covered) {
-      for (const day of tops) {
-        if (day.top >= covered + DAY_STRIP_HEIGHT) break;
-        key = day.key;
+  const pickDay = useCallback(
+    (y: number) => {
+      lastScrollY.current = y;
+      const covered = y - collapseAt;
+      const tops = dayTops.current;
+      let key: string | null = null;
+      if (bandHeight && tops.length > 0 && tops[0].top < covered) {
+        for (const day of tops) {
+          if (day.top >= covered + DAY_STRIP_HEIGHT) break;
+          key = day.key;
+        }
       }
-    }
-    setCurrentDay(key);
-  }, [bandHeight, collapseAt]);
+      setCurrentDay(key);
+    },
+    [bandHeight, collapseAt],
+  );
   useEffect(() => {
     const id = scrollY.addListener(({ value }) => pickDay(value));
     return () => scrollY.removeListener(id);
@@ -788,10 +806,14 @@ export default function CompetitionDetailsScreen() {
       pickDay(lastScrollY.current);
     };
     for (const [key, card] of cards) {
-      card.measureLayout(body, (_x, y) => {
-        tops.push({ key, top: y });
-        done();
-      }, done);
+      card.measureLayout(
+        body,
+        (_x, y) => {
+          tops.push({ key, top: y });
+          done();
+        },
+        done,
+      );
     }
   }, [dayCards, pickDay]);
   const stripGroup = viewMode === "list" && currentDay ? groupsByKey.get(currentDay) : undefined;
@@ -816,40 +838,43 @@ export default function CompetitionDetailsScreen() {
 
   // The matches of the list and bracket views, once loaded. In the grid, their progress moves
   // to the filters.
-  const listed = hasPair && viewMode !== "ranking" && !isError && !loadingResults
-      && results && results.length > 0
-    ? results
-    : null;
+  const listed =
+    hasPair
+    && viewMode !== "ranking"
+    && !isError
+    && !loadingResults
+    && results
+    && results.length > 0
+      ? results
+      : null;
   const summary = useMemo(() => (listed ? finalSummary(listed) : null), [listed]);
 
   // On a phone, the bracket scrolls sideways and bleeds over the gutter to the screen's edges.
-  const bracket = grid
-    ? <BracketView rounds={rounds} columns={columns} />
-    : (
-      <View style={[styles.bracketWrapper, { width: contentWidth }]}>
-        <BracketView rounds={rounds} />
-      </View>
-    );
+  const bracket = grid ? (
+    <BracketView rounds={rounds} columns={columns} />
+  ) : (
+    <View style={[styles.bracketWrapper, { width: contentWidth }]}>
+      <BracketView rounds={rounds} />
+    </View>
+  );
 
   const cell = { width: cellWidth };
   // Once every match is played and the final is in, its summary card takes the progress row's
   // place; in the filter bar, a cell wide. On a phone, the bracket view folds it to one line, so
   // the bracket starts on the first screen; another pair starts folded again.
-  const headline = summary
-    ? (
-      <View style={filterBar && cell}>
-        <FinalSummaryCard
-          key={pairKey}
-          summary={summary}
-          collapsible={!grid && viewMode === "bracket"}
-        />
-      </View>
-    )
-    : listed
-    ? <ResultsProgress results={listed} />
-    : null;
-  const specialtySelect = specialtyOptions.length > 0
-    ? (
+  const headline = summary ? (
+    <View style={filterBar && cell}>
+      <FinalSummaryCard
+        key={pairKey}
+        summary={summary}
+        collapsible={!grid && viewMode === "bracket"}
+      />
+    </View>
+  ) : listed ? (
+    <ResultsProgress results={listed} />
+  ) : null;
+  const specialtySelect =
+    specialtyOptions.length > 0 ? (
       <SelectField
         label={t("specialty.title")}
         hint={t("details.specialty_hint")}
@@ -867,12 +892,11 @@ export default function CompetitionDetailsScreen() {
         )}
         testID="specialty-select"
       />
-    )
-    : null;
+    ) : null;
   // A select as for the specialty: a competition can have nine categories with long names
   // ("Vétéran 55 Séniors A"), which took several lines of chips.
-  const categorySelect = categoryOptions.length > 0
-    ? (
+  const categorySelect =
+    categoryOptions.length > 0 ? (
       <SelectField
         label={t("category.title")}
         hint={t("details.category_hint")}
@@ -881,8 +905,7 @@ export default function CompetitionDetailsScreen() {
         onChange={(next) => router.setParams({ categoryId: next })}
         testID="category-select"
       />
-    )
-    : null;
+    ) : null;
   const viewSwitch = (
     <SegmentedControl
       segments={segments}
@@ -931,58 +954,58 @@ export default function CompetitionDetailsScreen() {
         {viewMode === "bracket"
           ? bracket
           : rounds.map((round, i) => {
-            const groups = roundGroups[i];
-            const header = (
-              <RoundHeader type={round.type} count={roundCount(round.results.length)} />
-            );
-            if (!Array.isArray(groups)) {
-              const key = `${round.type}:round`;
-              return (
-                <View
-                  key={round.type}
-                  ref={(section) => {
-                    if (section) dayCards.set(key, section);
-                    else dayCards.delete(key);
-                  }}
-                  // Kept in the native tree, or it could not be measured.
-                  collapsable={false}
-                  style={styles.roundSection}
-                >
-                  {header}
-                  <KnockoutRoundCard
-                    group={groups}
-                    columns={resultColumns}
-                    onShare={shareResult}
-                  />
-                </View>
+              const groups = roundGroups[i];
+              const header = (
+                <RoundHeader type={round.type} count={roundCount(round.results.length)} />
               );
-            }
-            return (
-              <View key={round.type} style={styles.roundSection}>
-                {header}
-                {groups.map((group) => {
-                  const key = `${round.type}:${group.key}`;
-                  const open = opened[key] ?? group.open;
-                  return (
-                    <MatchGroupCard
-                      key={key}
-                      group={group}
-                      phaseType={round.type}
+              if (!Array.isArray(groups)) {
+                const key = `${round.type}:round`;
+                return (
+                  <View
+                    key={round.type}
+                    ref={(section) => {
+                      if (section) dayCards.set(key, section);
+                      else dayCards.delete(key);
+                    }}
+                    // Kept in the native tree, or it could not be measured.
+                    collapsable={false}
+                    style={styles.roundSection}
+                  >
+                    {header}
+                    <KnockoutRoundCard
+                      group={groups}
                       columns={resultColumns}
-                      open={open}
-                      onToggle={() => toggleGroup(key, open)}
-                      reduceMotion={reduceMotion}
-                      cardRef={(card) => {
-                        if (card) dayCards.set(key, card);
-                        else dayCards.delete(key);
-                      }}
                       onShare={shareResult}
                     />
-                  );
-                })}
-              </View>
-            );
-          })}
+                  </View>
+                );
+              }
+              return (
+                <View key={round.type} style={styles.roundSection}>
+                  {header}
+                  {groups.map((group) => {
+                    const key = `${round.type}:${group.key}`;
+                    const open = opened[key] ?? group.open;
+                    return (
+                      <MatchGroupCard
+                        key={key}
+                        group={group}
+                        phaseType={round.type}
+                        columns={resultColumns}
+                        open={open}
+                        onToggle={() => toggleGroup(key, open)}
+                        reduceMotion={reduceMotion}
+                        cardRef={(card) => {
+                          if (card) dayCards.set(key, card);
+                          else dayCards.delete(key);
+                        }}
+                        onShare={shareResult}
+                      />
+                    );
+                  })}
+                </View>
+              );
+            })}
       </>
     );
   }
@@ -1030,21 +1053,23 @@ export default function CompetitionDetailsScreen() {
             />
           }
           opacity={barOpacity}
-          strip={stripGroup
-            ? (
+          strip={
+            stripGroup ? (
               <DayStrip
                 group={stripGroup}
                 // Over the results only: beside the filter column in that layout.
-                inset={filterColumn
-                  ? {
-                    left: GUTTER + cellWidth + GRID_GAP,
-                    paddingLeft: DAY_HEADER_INSET,
-                    paddingRight: GUTTER + DAY_HEADER_INSET,
-                  }
-                  : { left: 0, paddingHorizontal: GUTTER + DAY_HEADER_INSET }}
+                inset={
+                  filterColumn
+                    ? {
+                        left: GUTTER + cellWidth + GRID_GAP,
+                        paddingLeft: DAY_HEADER_INSET,
+                        paddingRight: GUTTER + DAY_HEADER_INSET,
+                      }
+                    : { left: 0, paddingHorizontal: GUTTER + DAY_HEADER_INSET }
+                }
               />
-            )
-            : null}
+            ) : null
+          }
         >
           {pinnedFilters}
         </PinnedHeader>
@@ -1054,19 +1079,19 @@ export default function CompetitionDetailsScreen() {
           onLayout={measureDays}
           style={[styles.body, filterColumn && styles.bodyFilterColumn]}
         >
-          {filterColumn
-            ? (
-              <>
-                <View style={[styles.filters, styles.filterColumn, cell]}>
-                  {specialtySelect}
-                  {categorySelect}
-                  {viewSwitch}
-                  {headline}
-                </View>
-                <View style={styles.resultsBesideFilters}>{renderResults()}</View>
-              </>
-            )
-            : renderResults()}
+          {filterColumn ? (
+            <>
+              <View style={[styles.filters, styles.filterColumn, cell]}>
+                {specialtySelect}
+                {categorySelect}
+                {viewSwitch}
+                {headline}
+              </View>
+              <View style={styles.resultsBesideFilters}>{renderResults()}</View>
+            </>
+          ) : (
+            renderResults()
+          )}
         </View>
       </Animated.ScrollView>
       {/* The card being shared, off screen: beside the scroll view, never one of its children. */}

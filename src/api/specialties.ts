@@ -13,7 +13,7 @@ const LIST_SPECIALTIES = `
 
 export const specialtiesApi = {
   list: (): Promise<Specialty[]> =>
-    graphqlRequest<{ specialties: Specialty[] }>(LIST_SPECIALTIES).then(
-      (d) => d.specialties.filter((s) => s.enabled !== false),
+    graphqlRequest<{ specialties: Specialty[] }>(LIST_SPECIALTIES).then((d) =>
+      d.specialties.filter((s) => s.enabled !== false),
     ),
 };

@@ -26,10 +26,12 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 /** "Mercredi soir · jeu. 26 nov.": the first line of each message. */
 function titleLine(t: Translate, names: DateNames, slotName: string, date: string) {
   const day = parseIsoDate(date);
-  return text(t("slot.session_message.title", {
-    slot: slotName,
-    day: day ? formatDay(t, names, day) : date,
-  }));
+  return text(
+    t("slot.session_message.title", {
+      slot: slotName,
+      day: day ? formatDay(t, names, day) : date,
+    }),
+  );
 }
 
 type MessageSession = Pick<
@@ -50,7 +52,11 @@ type MessageSession = Pick<
 export function reminderMessage(
   t: Translate,
   names: DateNames,
-  { slotName, session, inviteCode }: {
+  {
+    slotName,
+    session,
+    inviteCode,
+  }: {
     slotName: string;
     session: MessageSession;
     inviteCode: string;
@@ -59,11 +65,12 @@ export function reminderMessage(
   const day = parseIsoDate(session.date);
   const { ok } = session.counts;
   const free = Math.max(0, session.places - ok);
-  const count = session.state === "on"
-    ? free > 0
-      ? t("slot.session_message.ok_free", { ok, count: free })
-      : t("slot.session_message.ok_full", { ok })
-    : t("slot.session_message.ok_needed", { ok, min: session.min_players });
+  const count =
+    session.state === "on"
+      ? free > 0
+        ? t("slot.session_message.ok_free", { ok, count: free })
+        : t("slot.session_message.ok_full", { ok })
+      : t("slot.session_message.ok_needed", { ok, min: session.min_players });
   const deadline = day ? formatDeadline(t, names, session.deadline, day, "message") : "";
   return {
     text: [
@@ -87,7 +94,11 @@ export function reminderMessage(
 export function outcomeMessage(
   t: Translate,
   names: DateNames,
-  { slotName, session, next }: {
+  {
+    slotName,
+    session,
+    next,
+  }: {
     slotName: string;
     session: MessageSession;
     /** The next session an organizer did not cancel; null when the season has none. */

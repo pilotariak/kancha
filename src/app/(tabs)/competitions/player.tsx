@@ -85,14 +85,17 @@ function useRecordLabel() {
 
 // ─── States ───────────────────────────────────────────────────────────────────
 
-function ErrorBox(
-  { title, error, onRetry, retrying }: {
-    title: string;
-    error: Error | null;
-    onRetry: () => void;
-    retrying: boolean;
-  },
-) {
+function ErrorBox({
+  title,
+  error,
+  onRetry,
+  retrying,
+}: {
+  title: string;
+  error: Error | null;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -108,9 +111,11 @@ function ErrorBox(
         accessibilityLabel={t("error.retry")}
         accessibilityState={{ busy: retrying, disabled: retrying }}
       >
-        {retrying
-          ? <ActivityIndicator color={colors.red} size="small" />
-          : <RotateCcw color={colors.red} size={14} />}
+        {retrying ? (
+          <ActivityIndicator color={colors.red} size="small" />
+        ) : (
+          <RotateCcw color={colors.red} size={14} />
+        )}
         <Text style={styles.retryLabel}>{t("error.retry")}</Text>
       </Pressable>
     </View>
@@ -148,14 +153,17 @@ function EmptyBox({ text, testID }: { text: string; testID?: string }) {
   );
 }
 
-function Section(
-  { eyebrow, title, testID, children }: {
-    eyebrow: string;
-    title: string;
-    testID?: string;
-    children: ReactNode;
-  },
-) {
+function Section({
+  eyebrow,
+  title,
+  testID,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  testID?: string;
+  children: ReactNode;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.section} testID={testID}>
@@ -183,7 +191,7 @@ function StatCell({ value, label, a11y }: { value: string | null; label: string;
     <View
       style={styles.statCell}
       accessible
-      accessibilityLabel={`${label}: ${value === null ? t("common.loading") : a11y ?? value}`}
+      accessibilityLabel={`${label}: ${value === null ? t("common.loading") : (a11y ?? value)}`}
     >
       <Text style={[styles.statValue, value === null && styles.statPending]}>{value ?? "—"}</Text>
       <Text style={styles.statLabel}>{label}</Text>
@@ -230,42 +238,47 @@ function FormSection({ matches }: { matches: PlayerMatch[] }) {
   const streak = currentStreak(matches);
   return (
     <Section eyebrow={t("player.form_eyebrow")} title={t("player.form_title")} testID="player-form">
-      {form.length > 0
-        ? (
-          <View style={styles.card}>
-            <FormSquares form={form} size={18} />
-            {streak
-              ? (
-                <Text style={styles.cardText}>
-                  {t(streak.result === "W" ? "player.streak_won" : "player.streak_lost", {
-                    count: streak.count,
-                  })}
-                </Text>
-              )
-              : null}
-          </View>
-        )
-        : <EmptyBox text={t("player.form_empty")} />}
+      {form.length > 0 ? (
+        <View style={styles.card}>
+          <FormSquares form={form} size={18} />
+          {streak ? (
+            <Text style={styles.cardText}>
+              {t(streak.result === "W" ? "player.streak_won" : "player.streak_lost", {
+                count: streak.count,
+              })}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <EmptyBox text={t("player.form_empty")} />
+      )}
     </Section>
   );
 }
 
-function RankingPills(
-  { entry }: { entry: Pick<SeasonEntry, "isTitle" | "isForfeit" | "phase" | "final"> },
-) {
+function RankingPills({
+  entry,
+}: {
+  entry: Pick<SeasonEntry, "isTitle" | "isForfeit" | "phase" | "final">;
+}) {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.pillRow}>
-      {entry.isTitle
-        ? <StatusPill label={t("ranking.champion")} tone="amber" size="small" />
-        : <StatusPill label={entry.phase} tone={entry.isForfeit ? "red" : "soft"} size="small" />}
+      {entry.isTitle ? (
+        <StatusPill label={t("ranking.champion")} tone="amber" size="small" />
+      ) : (
+        <StatusPill label={entry.phase} tone={entry.isForfeit ? "red" : "soft"} size="small" />
+      )}
       {!entry.final && <StatusPill label={t("ranking.provisional")} tone="soft" size="small" />}
     </View>
   );
 }
 
-function LatestSeasonSection({ rankings, matches }: {
+function LatestSeasonSection({
+  rankings,
+  matches,
+}: {
   rankings: PlayerRanking[];
   matches: PlayerMatch[] | undefined;
 }) {
@@ -285,9 +298,9 @@ function LatestSeasonSection({ rankings, matches }: {
         {season.entries.map((entry, i) => {
           const details = entry.record
             ? [
-              t("details.matches_count", { count: entry.record.played }),
-              t("player.sets", { won: entry.record.setsWon, lost: entry.record.setsLost }),
-            ].join(" · ")
+                t("details.matches_count", { count: entry.record.played }),
+                t("player.sets", { won: entry.record.setsWon, lost: entry.record.setsLost }),
+              ].join(" · ")
             : null;
           return (
             <View
@@ -299,17 +312,17 @@ function LatestSeasonSection({ rankings, matches }: {
                 <View style={styles.rowBody}>
                   <SpecialtyLabel name={entry.specialty.name} textStyle={styles.rowTitle} />
                 </View>
-                {entry.record && entry.record.played > 0
-                  ? (
-                    <Text style={styles.record} accessibilityLabel={recordLabel(entry.record)}>
-                      {record(entry.record)}
-                    </Text>
-                  )
-                  : null}
+                {entry.record && entry.record.played > 0 ? (
+                  <Text style={styles.record} accessibilityLabel={recordLabel(entry.record)}>
+                    {record(entry.record)}
+                  </Text>
+                ) : null}
               </View>
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>{entry.category.name}</Text>
-                <Text style={styles.meta} aria-hidden>·</Text>
+                <Text style={styles.meta} aria-hidden>
+                  ·
+                </Text>
                 <ClubLink club={entry.club} textStyle={styles.meta} />
               </View>
               <View style={styles.pillRow}>
@@ -324,7 +337,11 @@ function LatestSeasonSection({ rankings, matches }: {
   );
 }
 
-function SpecialtiesSection({ rankings, stats, matches }: {
+function SpecialtiesSection({
+  rankings,
+  stats,
+  matches,
+}: {
   rankings: PlayerRanking[];
   stats: PlayerStats;
   matches: PlayerMatch[] | undefined;
@@ -351,16 +368,18 @@ function SpecialtiesSection({ rankings, stats, matches }: {
           const best = !result
             ? null
             : result.kind === "titles"
-            ? t("player.titles_count", { count: result.count })
-            : result.kind === "champion"
-            ? t("ranking.champion")
-            : result.phase;
+              ? t("player.titles_count", { count: result.count })
+              : result.kind === "champion"
+                ? t("ranking.champion")
+                : result.phase;
           const label = [
             row.specialty.name,
             row.record ? t("details.matches_count", { count: row.record.played }) : null,
             row.record ? recordLabel(row.record) : null,
             best ? t("player.best_a11y", { best }) : null,
-          ].filter(Boolean).join(", ");
+          ]
+            .filter(Boolean)
+            .join(", ");
           return (
             <View
               key={row.specialty.id}
@@ -378,22 +397,18 @@ function SpecialtiesSection({ rankings, stats, matches }: {
                 </Text>
               </View>
               <View style={styles.pillRow}>
-                {best
-                  ? (
-                    <StatusPill
-                      label={best}
-                      tone={result?.kind === "phase" ? "soft" : "amber"}
-                      size="small"
-                    />
-                  )
-                  : null}
-                {row.record
-                  ? (
-                    <Text style={styles.meta}>
-                      {t("details.matches_count", { count: row.record.played })}
-                    </Text>
-                  )
-                  : null}
+                {best ? (
+                  <StatusPill
+                    label={best}
+                    tone={result?.kind === "phase" ? "soft" : "amber"}
+                    size="small"
+                  />
+                ) : null}
+                {row.record ? (
+                  <Text style={styles.meta}>
+                    {t("details.matches_count", { count: row.record.played })}
+                  </Text>
+                ) : null}
               </View>
             </View>
           );
@@ -404,7 +419,15 @@ function SpecialtiesSection({ rankings, stats, matches }: {
 }
 
 /** A row that opens a player: their name, a line under it, and a record on the right. */
-function PlayerRow({ licence, name, meta, value, label, first, testID }: {
+function PlayerRow({
+  licence,
+  name,
+  meta,
+  value,
+  label,
+  first,
+  testID,
+}: {
   licence: string;
   name: string;
   meta: string;
@@ -455,38 +478,34 @@ function PartnersSection({ stats, matches }: { stats: PlayerStats; matches: Play
       title={t("player.partners_title")}
       testID="player-partners"
     >
-      {partners.length > 0
-        ? (
-          <View style={styles.list}>
-            {partners.map((p, i) => {
-              const count = t("details.matches_count", { count: p.played });
-              return (
-                <PlayerRow
-                  key={p.licence}
-                  licence={p.licence}
-                  name={p.name}
-                  meta={count}
-                  value={record(p)}
-                  label={`${p.name}, ${count}, ${recordLabel(p)}`}
-                  first={i === 0}
-                  testID={`player-partner-${p.licence}`}
-                />
-              );
-            })}
-          </View>
-        )
-        : null}
-      {teammates.length > 0
-        ? (
-          <Text style={styles.note} testID="player-teammates">
-            {t("player.teammates", {
-              names: teammates
-                .map((p) => p.name ?? t("ranking.licence", { licence: p.licence }))
-                .join(", "),
-            })}
-          </Text>
-        )
-        : null}
+      {partners.length > 0 ? (
+        <View style={styles.list}>
+          {partners.map((p, i) => {
+            const count = t("details.matches_count", { count: p.played });
+            return (
+              <PlayerRow
+                key={p.licence}
+                licence={p.licence}
+                name={p.name}
+                meta={count}
+                value={record(p)}
+                label={`${p.name}, ${count}, ${recordLabel(p)}`}
+                first={i === 0}
+                testID={`player-partner-${p.licence}`}
+              />
+            );
+          })}
+        </View>
+      ) : null}
+      {teammates.length > 0 ? (
+        <Text style={styles.note} testID="player-teammates">
+          {t("player.teammates", {
+            names: teammates
+              .map((p) => p.name ?? t("ranking.licence", { licence: p.licence }))
+              .join(", "),
+          })}
+        </Text>
+      ) : null}
     </Section>
   );
 }
@@ -508,7 +527,8 @@ function OpponentsSection({ matches }: { matches: PlayerMatch[] }) {
         {opponents.map((o, i) => {
           const { last } = o;
           const lastMeeting = t("player.last_meeting", {
-            date: formatMatchDate(last.result.dateMatch, i18n.resolvedLanguage ?? "en")
+            date:
+              formatMatchDate(last.result.dateMatch, i18n.resolvedLanguage ?? "en")
               ?? t("details.date_to_come"),
             season: keepSeasonTogether(seasonLabel(last.result.competition)),
             outcome: last.outcome === "unscored" ? "" : t(`club.outcome_${last.outcome}`),
@@ -546,7 +566,9 @@ function MatchRow({ match, first }: { match: PlayerMatch; first: boolean }) {
     matchPhaseLabel(match.result.phase, t),
     formatMatchDate(match.result.dateMatch, i18n.resolvedLanguage ?? "en")
       ?? t("details.date_to_come"),
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const partners = names(match.partners);
   const label = [
     outcome,
@@ -555,7 +577,9 @@ function MatchRow({ match, first }: { match: PlayerMatch; first: boolean }) {
     ...sets,
     partners ? t("player.with", { names: partners }) : null,
     details,
-  ].filter(Boolean).join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <View
@@ -572,14 +596,14 @@ function MatchRow({ match, first }: { match: PlayerMatch; first: boolean }) {
       </View>
       <View style={styles.metaRow}>
         <ClubLink club={match.opponentClub} textStyle={styles.meta} />
-        {partners
-          ? <Text style={styles.meta}>{`· ${t("player.with", { names: partners })}`}</Text>
-          : null}
+        {partners ? (
+          <Text style={styles.meta}>{`· ${t("player.with", { names: partners })}`}</Text>
+        ) : null}
       </View>
       <View style={styles.pillRow}>
-        {outcome && match.outcome !== "unscored"
-          ? <StatusPill label={outcome} tone={OUTCOME_TONE[match.outcome]} size="small" />
-          : null}
+        {outcome && match.outcome !== "unscored" ? (
+          <StatusPill label={outcome} tone={OUTCOME_TONE[match.outcome]} size="small" />
+        ) : null}
         <Text style={styles.meta}>{details}</Text>
       </View>
     </View>
@@ -611,7 +635,9 @@ function SeasonBlock({ season, initiallyOpen }: { season: SeasonMatches; initial
         testID={`player-season-${season.competition.id}-toggle`}
       >
         <View style={styles.rowBody}>
-          <Text style={styles.seasonName} accessibilityRole="header">{name}</Text>
+          <Text style={styles.seasonName} accessibilityRole="header">
+            {name}
+          </Text>
           <Text style={styles.meta}>{count}</Text>
         </View>
         <Text style={styles.record}>{record(season.record)}</Text>
@@ -621,28 +647,30 @@ function SeasonBlock({ season, initiallyOpen }: { season: SeasonMatches; initial
       </Pressable>
       {open
         ? season.groups.map((group) => (
-          <View key={group.key} style={styles.group}>
-            <View style={styles.groupHead}>
-              <View style={styles.rowBody}>
-                <SpecialtyLabel name={group.specialty.name} textStyle={styles.rowTitle} />
-                <Text style={styles.meta}>
-                  {[
-                    group.category?.name,
-                    t("details.matches_count", { count: group.matches.length }),
-                  ].filter(Boolean).join(" · ")}
+            <View key={group.key} style={styles.group}>
+              <View style={styles.groupHead}>
+                <View style={styles.rowBody}>
+                  <SpecialtyLabel name={group.specialty.name} textStyle={styles.rowTitle} />
+                  <Text style={styles.meta}>
+                    {[
+                      group.category?.name,
+                      t("details.matches_count", { count: group.matches.length }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                </View>
+                <Text style={styles.record} accessibilityLabel={recordLabel(group.record)}>
+                  {record(group.record)}
                 </Text>
               </View>
-              <Text style={styles.record} accessibilityLabel={recordLabel(group.record)}>
-                {record(group.record)}
-              </Text>
+              <View style={styles.list}>
+                {group.matches.map((match, i) => (
+                  <MatchRow key={match.result.id} match={match} first={i === 0} />
+                ))}
+              </View>
             </View>
-            <View style={styles.list}>
-              {group.matches.map((match, i) => (
-                <MatchRow key={match.result.id} match={match} first={i === 0} />
-              ))}
-            </View>
-          </View>
-        ))
+          ))
         : null}
     </View>
   );
@@ -686,7 +714,10 @@ function MatchesTab({ matches, seasonParam }: { matches: PlayerMatches; seasonPa
 
 // ─── Honours ──────────────────────────────────────────────────────────────────
 
-function TitlesSection({ rankings, matches }: {
+function TitlesSection({
+  rankings,
+  matches,
+}: {
   rankings: PlayerRanking[];
   matches: PlayerMatch[] | undefined;
 }) {
@@ -723,7 +754,9 @@ function TitlesSection({ rankings, matches }: {
               against,
               ...sets,
               date,
-            ].filter(Boolean).join(", ")}
+            ]
+              .filter(Boolean)
+              .join(", ")}
             testID={`player-title-${ranking.id}`}
           >
             <View style={styles.trophy}>
@@ -732,17 +765,15 @@ function TitlesSection({ rankings, matches }: {
             <View style={styles.rowBody}>
               <SpecialtyLabel name={ranking.specialty.name} textStyle={styles.rowTitle} />
               <Text style={styles.meta}>{meta}</Text>
-              {final
-                ? (
-                  <>
-                    <Text style={styles.cardText}>{against}</Text>
-                    <View style={styles.pillRow}>
-                      <Text style={styles.sets}>{sets.join(" ")}</Text>
-                      {date ? <Text style={styles.meta}>{date}</Text> : null}
-                    </View>
-                  </>
-                )
-                : null}
+              {final ? (
+                <>
+                  <Text style={styles.cardText}>{against}</Text>
+                  <View style={styles.pillRow}>
+                    <Text style={styles.sets}>{sets.join(" ")}</Text>
+                    {date ? <Text style={styles.meta}>{date}</Text> : null}
+                  </View>
+                </>
+              ) : null}
             </View>
           </View>
         );
@@ -765,15 +796,19 @@ function RankingRow({ entry, first }: { entry: HistoryEntry; first: boolean }) {
         accessible
         accessibilityLabel={t("ranking.rank_a11y", { rank: entry.rank })}
       >
-        {entry.isTitle
-          ? <Trophy color={colors.amber} size={18} />
-          : <Text style={styles.rank}>{entry.rank}</Text>}
+        {entry.isTitle ? (
+          <Trophy color={colors.amber} size={18} />
+        ) : (
+          <Text style={styles.rank}>{entry.rank}</Text>
+        )}
       </View>
       <View style={styles.rowBody}>
         <SpecialtyLabel name={entry.specialtyName} textStyle={styles.rowTitle} />
         <View style={styles.metaRow}>
           <Text style={styles.meta}>{entry.categoryName}</Text>
-          <Text style={styles.meta} aria-hidden>·</Text>
+          <Text style={styles.meta} aria-hidden>
+            ·
+          </Text>
           <ClubLink club={entry.club} textStyle={styles.meta} />
         </View>
         <RankingPills entry={entry} />
@@ -782,7 +817,11 @@ function RankingRow({ entry, first }: { entry: HistoryEntry; first: boolean }) {
   );
 }
 
-function HonoursTab({ rankings, stats, matches }: {
+function HonoursTab({
+  rankings,
+  stats,
+  matches,
+}: {
   rankings: PlayerRanking[];
   stats: PlayerStats;
   matches: PlayerMatch[] | undefined;
@@ -849,7 +888,11 @@ export default function PlayerScreen() {
   const styles = useThemedStyles(makeStyles);
   const { columns, cellWidth } = useWebLayout();
   const wide = columns > 1;
-  const { licence = "", tab: tabParam, season: seasonParam } = useLocalSearchParams<{
+  const {
+    licence = "",
+    tab: tabParam,
+    season: seasonParam,
+  } = useLocalSearchParams<{
     licence: string;
     tab?: string;
     season?: string;
@@ -882,33 +925,32 @@ export default function PlayerScreen() {
   function body(data: PlayerRanking[], playerStats: PlayerStats) {
     // One spinner or error for the matches: in the form's place, unless the matches tab, beside
     // it in the wide layout, shows its own.
-    const form = matches.data
-      ? <FormSection matches={matches.data} />
-      : wide && tab === "matches"
-      ? null
-      : <MatchesStatus matches={matches} />;
+    const form = matches.data ? (
+      <FormSection matches={matches.data} />
+    ) : wide && tab === "matches" ? null : (
+      <MatchesStatus matches={matches} />
+    );
     const latest = <LatestSeasonSection rankings={data} matches={matches.data} />;
     const specialties = (
       <SpecialtiesSection rankings={data} stats={playerStats} matches={matches.data} />
     );
-    const people = matches.data
-      ? (
-        <>
-          <PartnersSection stats={playerStats} matches={matches.data} />
-          <OpponentsSection matches={matches.data} />
-        </>
-      )
-      : null;
+    const people = matches.data ? (
+      <>
+        <PartnersSection stats={playerStats} matches={matches.data} />
+        <OpponentsSection matches={matches.data} />
+      </>
+    ) : null;
 
     // On a phone the overview holds everything. Wide, its first half sits in the left column,
     // whose form slot also shows the matches' spinner or error: the panel does not repeat it.
-    const panel = tab === "matches"
-      ? <MatchesTab matches={matches} seasonParam={seasonParam} />
-      : tab === "honours"
-      ? <HonoursTab rankings={data} stats={playerStats} matches={matches.data} />
-      : wide
-      ? people
-      : (
+    const panel =
+      tab === "matches" ? (
+        <MatchesTab matches={matches} seasonParam={seasonParam} />
+      ) : tab === "honours" ? (
+        <HonoursTab rankings={data} stats={playerStats} matches={matches.data} />
+      ) : wide ? (
+        people
+      ) : (
         <>
           {form}
           {latest}
@@ -974,15 +1016,15 @@ export default function PlayerScreen() {
           subtitle={subtitle || undefined}
           loading={rankings.isPending}
           trailing={initials ? <Initials initials={initials} /> : null}
-          action={stats && stats.totals.rankings > 0
-            ? (
+          action={
+            stats && stats.totals.rankings > 0 ? (
               <FollowButton
                 favourite={{ kind: "player", licence, name }}
                 name={name ?? t("ranking.licence", { licence })}
                 testID="player-follow"
               />
-            )
-            : null}
+            ) : null
+          }
         />
 
         <View style={styles.body}>
@@ -997,9 +1039,7 @@ export default function PlayerScreen() {
 
           {rankings.data?.length === 0 && <EmptyBox text={t("player.empty")} />}
 
-          {rankings.data && stats && stats.totals.rankings > 0
-            ? body(rankings.data, stats)
-            : null}
+          {rankings.data && stats && stats.totals.rankings > 0 ? body(rankings.data, stats) : null}
         </View>
       </ScrollView>
     </SafeAreaView>

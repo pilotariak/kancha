@@ -268,24 +268,8 @@
       "none": "À répondre"
     },
     "date": {
-      "weekdays": [
-        "lundi",
-        "mardi",
-        "mercredi",
-        "jeudi",
-        "vendredi",
-        "samedi",
-        "dimanche"
-      ],
-      "weekdays_short": [
-        "lun.",
-        "mar.",
-        "mer.",
-        "jeu.",
-        "ven.",
-        "sam.",
-        "dim."
-      ],
+      "weekdays": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+      "weekdays_short": ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
       "months": [
         "janvier",
         "février",
