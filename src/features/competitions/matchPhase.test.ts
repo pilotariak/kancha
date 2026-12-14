@@ -5,7 +5,7 @@ import es from "@/i18n/locales/es.json";
 import eu from "@/i18n/locales/eu.json";
 import fr from "@/i18n/locales/fr.json";
 
-import { matchPhaseLabel, parsePhase, ROUND_ORDER } from "./matchPhase";
+import { matchPhaseLabel, parsePhase, ROUND_ORDER, roundCount } from "./matchPhase";
 
 const LOCALES = { en, es, eu, fr } as const;
 
@@ -154,6 +154,38 @@ describe("matchPhaseLabel", () => {
     },
   );
 
+  it("drops the number of the only match of its round", () => {
+    // lcapb 502/136/1573 has one final, "F 1": the number ranks nothing.
+    expect(matchPhaseLabel("F 1", tFr, true)).toBe("Finale");
+    expect(matchPhaseLabel("F 1", tEn, true)).toBe("Final");
+    expect(matchPhaseLabel("B 1", tFr, true)).toBe("Barrage");
+    // FFPB sends no number: the label is the same with and without the hint.
+    expect(matchPhaseLabel("FINALE", tFr, true)).toBe("Finale");
+  });
+
+  it("keeps the numbers of a round with several matches", () => {
+    expect(matchPhaseLabel("D 1", tFr, false)).toBe("Demi-finale 1");
+    expect(matchPhaseLabel("D 2", tFr, false)).toBe("Demi-finale 2");
+  });
+
+  it("leaves a lone pool match and a lone unknown phase as they are", () => {
+    expect(matchPhaseLabel("P 1", tFr, true)).toBe("Phase de poules");
+    expect(matchPhaseLabel("Poule A", tFr, true)).toBe("Poule A");
+  });
+
+  it.each(Object.keys(LOCALES) as (keyof typeof LOCALES)[])(
+    "names the only match of every round in %s without its number",
+    async (lng) => {
+      const t = await translator(lng);
+      for (const type of ROUND_TYPES) {
+        const label = matchPhaseLabel(`${type} 1`, t, true);
+        expect(label).not.toMatch(/\{\{|rounds_match/);
+        expect(label).toBe(t(`rounds_match_unnumbered.${type}`));
+      }
+      expect(matchPhaseLabel("F 1", t, true)).not.toMatch(/1/);
+    },
+  );
+
   it("leaves the round divider in the plural", () => {
     expect(tFr("rounds.P")).toBe("Poules");
     expect(tEn("rounds.P")).toBe("Pools");
@@ -174,5 +206,17 @@ describe.each(Object.entries(LOCALES))("%s locale", (_, messages) => {
   it("gives a pool match a label without the match number, and a pool its number", () => {
     expect(messages.rounds_match.P).not.toContain("{{number}}");
     expect(messages.details.pool).toContain("{{number}}");
+  });
+});
+
+describe("roundCount", () => {
+  it("has no count for a round of one match", () => {
+    expect(roundCount(1)).toBeNull();
+    expect(roundCount(0)).toBeNull();
+  });
+
+  it("counts the matches of a round with several", () => {
+    expect(roundCount(2)).toBe(2);
+    expect(roundCount(4)).toBe(4);
   });
 });

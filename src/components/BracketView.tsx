@@ -17,6 +17,7 @@ import {
   splitRounds,
   summarizePool,
 } from "@/features/competitions/bracket";
+import { roundCount } from "@/features/competitions/matchPhase";
 import { parseMatchScore, type Side } from "@/features/competitions/matchScore";
 import { CARD_WIDTH, GUTTER } from "@/features/layout/breakpoints";
 import {
@@ -256,6 +257,7 @@ function RoundPill({ group }: { group: RoundGroup }) {
   const styles = useThemedStyles(makeStyles);
   const colors = usePhaseColors()[group.type];
   const Icon = group.type === "P" ? Users : group.type === "F" ? Trophy : Swords;
+  const count = roundCount(group.results.length);
 
   return (
     <View
@@ -265,9 +267,10 @@ function RoundPill({ group }: { group: RoundGroup }) {
       <Text style={[styles.columnHeaderLabel, { color: colors.label }]} numberOfLines={1}>
         {t(`rounds.${group.type}`)}
       </Text>
-      <Text style={[styles.columnHeaderCount, { color: colors.count }]}>
-        {group.results.length}
-      </Text>
+      {/* No count for a round of one match: "FINALE 1" would read as the match's number. */}
+      {count === null
+        ? null
+        : <Text style={[styles.columnHeaderCount, { color: colors.count }]}>{count}</Text>}
     </View>
   );
 }

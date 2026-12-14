@@ -67,12 +67,21 @@ export function parsePhase(phase?: string): ParsedPhase {
  * `rounds.*` titles the round divider. A pool match reads "Phase de poules", without its number:
  * "P 10" is the tenth match of the pool round, not a pool, and the pool card's title names the
  * pool (see `groupByPool`). A round without match numbers, as FFPB's "1/4 DE FINALE", reads
- * "Quart de finale" from `rounds_match_unnumbered.*`. A phase the parser does not know is shown
- * as Frontis sent it.
+ * "Quart de finale" from `rounds_match_unnumbered.*`. So does the only match of its round, when
+ * the caller knows the round and says so with `alone`: "F 1" reads "Finale", as a number ranks a
+ * match among others. A phase the parser does not know is shown as Frontis sent it.
  */
-export function matchPhaseLabel(phase: string | undefined, t: TFunction): string {
+export function matchPhaseLabel(phase: string | undefined, t: TFunction, alone = false): string {
   const { type, number } = parsePhase(phase);
   if (type === "other") return phase ?? "";
-  if (type === "P" || number > 0) return t(`rounds_match.${type}`, { number });
+  if (type === "P" || (number > 0 && !alone)) return t(`rounds_match.${type}`, { number });
   return t(`rounds_match_unnumbered.${type}`);
+}
+
+/**
+ * The match count a round pill shows after the round's name: none for a round of one match,
+ * where "Finale 1" would read as the match's number.
+ */
+export function roundCount(matches: number): number | null {
+  return matches > 1 ? matches : null;
 }

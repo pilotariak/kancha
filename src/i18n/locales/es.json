@@ -95,12 +95,15 @@
   "final_summary": {
     "title": "Ganadores",
     "against": "contra {{team}}",
+    "semi_finalists": "Semifinalistas",
     "third_place": "Tercer puesto",
     "facts": "{{teams}}, {{matches}}",
     "and": "y",
     "team_a11y": "{{players}}, {{club}}",
     "set_a11y": "{{winners}} a {{runnerUp}}",
     "final_a11y": "{{round}}: ganada {{score}} contra {{team}}",
+    "winners_a11y": "Ganadores: {{winners}}, final ganada {{score}}",
+    "semi_finalists_a11y": "Semifinalistas: {{teams}}",
     "third_place_a11y": "Tercer puesto: {{teams}}"
   },
   "rounds": {

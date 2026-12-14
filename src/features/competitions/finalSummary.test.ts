@@ -12,8 +12,9 @@ import {
   finalLabel,
   finalSummary,
   scoreText,
+  semiFinalistsLabel,
   teamLabel,
-  thirdPlaceLabel,
+  winnersLineLabel,
 } from "./finalSummary";
 
 const LOCALES = { en, es, eu, fr } as const;
@@ -130,7 +131,7 @@ describe("finalSummary", () => {
       // Club A lost the final 20/35: the winners' points come first.
       sets: [{ winners: 35, runnerUp: 20 }],
       date: { year: 2026, month: 10, day: 31 },
-      thirdPlace: [
+      semiFinalists: [
         {
           players: [
             { name: "MOREL Perrine", licence: "105634" },
@@ -198,16 +199,16 @@ describe("finalSummary", () => {
     expect(scoreText(summary!.sets)).toBe("15–11  12–15  10–9");
   });
 
-  it("has no third place without semi-finals", () => {
+  it("has no semi-finalists without semi-finals", () => {
     // lidfpb 1/1/1 goes from the pools to the final.
     const summary = finalSummary(RESULTS.filter((r) => !r.phase?.startsWith("D ")));
-    expect(summary?.thirdPlace).toEqual([]);
+    expect(summary?.semiFinalists).toEqual([]);
     expect(summary?.matches).toBe(16);
   });
 
   it("leaves out the loser of a tied semi-final", () => {
     const summary = finalSummary(patched(RESULTS, "D 1", { scores: "15/10 10/15" }));
-    expect(summary?.thirdPlace.map((team) => team.name)).toEqual([
+    expect(summary?.semiFinalists.map((team) => team.name)).toEqual([
       "BARBEZAT Natalia / FLOUS Elodie",
     ]);
   });
@@ -263,7 +264,7 @@ describe("final summary labels", () => {
     );
   });
 
-  it("says the final and third place in sentences", async () => {
+  it("says the final and the semi-finalists in sentences", async () => {
     const t = await translator("fr");
     expect(teamLabel(summary.winners, t)).toBe(
       "LABROUCHE Jessica et CHAUMEIL Clemence, US BAZAS PELOTE BASQUE",
@@ -272,9 +273,23 @@ describe("final summary labels", () => {
       "Finale, Samedi 31 octobre 2026 : gagnée 35 à 20 contre BOUDY Anais et COLAQUY Jennifer (E), "
         + "PELOTARI CHANTECLER BX LAC",
     );
-    expect(thirdPlaceLabel(summary, t)).toBe(
-      "Troisième place : MOREL Perrine et MARTIN Alizee, CANCHA BOIENNE; BARBEZAT Natalia et "
+    expect(semiFinalistsLabel(summary, t)).toBe(
+      "Demi-finalistes : MOREL Perrine et MARTIN Alizee, CANCHA BOIENNE; BARBEZAT Natalia et "
         + "FLOUS Elodie, CANCHA BOIENNE",
+    );
+  });
+
+  it("says the folded card in one sentence", async () => {
+    const fr = await translator("fr");
+    expect(winnersLineLabel(summary, fr)).toBe(
+      "Vainqueurs : LABROUCHE Jessica et CHAUMEIL Clemence, US BAZAS PELOTE BASQUE, finale gagnée "
+        + "35 à 20",
+    );
+    const en = await translator("en");
+    const sets = finalSummary(patched(RESULTS, "F 1", { scores: "11/15 15/12 09/10" }))!;
+    expect(winnersLineLabel(sets, en)).toBe(
+      "Winners: LABROUCHE Jessica and CHAUMEIL Clemence, US BAZAS PELOTE BASQUE, final won 15 to "
+        + "11, 12 to 15, 10 to 9",
     );
   });
 
@@ -298,10 +313,13 @@ describe("final summary labels", () => {
       const labels = [
         factsText(summary, t, lng),
         finalLabel(summary, t, lng),
-        thirdPlaceLabel(summary, t),
+        semiFinalistsLabel(summary, t),
+        winnersLineLabel(summary, t),
         teamLabel(summary.winners, t),
         t("final_summary.title"),
         t("final_summary.against", { team: summary.runnerUp.name }),
+        t("final_summary.semi_finalists"),
+        // Kept for the day Frontis returns a third-place match (#181).
         t("final_summary.third_place"),
       ];
       for (const label of labels) {

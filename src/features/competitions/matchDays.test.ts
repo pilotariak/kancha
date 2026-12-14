@@ -1,4 +1,4 @@
-import { type DatedMatch, formatMatchDay, groupByDay } from "./matchDays";
+import { type DatedMatch, formatMatchDay, groupByDay, listMatches } from "./matchDays";
 
 type Match = DatedMatch & { id: string };
 
@@ -165,5 +165,36 @@ describe("formatMatchDay", () => {
     expect(formatMatchDay({ year: 2026, month: 9, day: 13 }, "fr")).toBe("Dimanche 13 septembre");
     expect(formatMatchDay({ year: 2026, month: 9, day: 13 }, "es")).toMatch(/^Domingo/);
     expect(formatMatchDay({ year: 2026, month: 9, day: 13 }, "en")).toBe("Sunday, September 13");
+  });
+});
+
+describe("listMatches", () => {
+  // Shaped on lcapb competition 502, P.G. Creuse Masculin Individuel, 1ère Série: four
+  // quarter-finals on four days.
+  const quarters = [
+    match("q1", "18/02/2026", "40/22"),
+    match("q2", "03/02/2026", "40/31"),
+    match("q3", "27/02/2026", "40/18"),
+    match("q4", "04/02/2026", "25/40"),
+  ];
+
+  it("lists the matches of a round in the order of their days", () => {
+    const [days] = groupByDay([quarters], now);
+    expect(days).toHaveLength(4);
+    expect(listMatches(days).map((m) => m.result.id)).toEqual(["q2", "q4", "q1", "q3"]);
+  });
+
+  it("keeps the matches whose date is to come last", () => {
+    const [days] = groupByDay([[match("later"), match("dated", "03/02/2026")]], now);
+    expect(listMatches(days).map((m) => m.result.id)).toEqual(["dated", "later"]);
+  });
+
+  it("marks the matches played today", () => {
+    const [days] = groupByDay([[match("a", "20/11/2026"), match("b", "21/11/2026")]], now);
+    expect(listMatches(days).map((m) => m.today)).toEqual([true, false]);
+  });
+
+  it("lists nothing for a round without matches", () => {
+    expect(listMatches([])).toEqual([]);
   });
 });

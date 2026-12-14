@@ -95,12 +95,15 @@
   "final_summary": {
     "title": "Irabazleak",
     "against": "{{team}} taldearen aurka",
+    "semi_finalists": "Erdifinalistak",
     "third_place": "Hirugarren postua",
     "facts": "{{teams}}, {{matches}}",
     "and": "eta",
     "team_a11y": "{{players}}, {{club}}",
     "set_a11y": "{{winners}} eta {{runnerUp}}",
     "final_a11y": "{{round}}: {{team}} taldearen aurka irabazia, {{score}}",
+    "winners_a11y": "Irabazleak: {{winners}}, finala irabazia, {{score}}",
+    "semi_finalists_a11y": "Erdifinalistak: {{teams}}",
     "third_place_a11y": "Hirugarren postua: {{teams}}"
   },
   "rounds": {

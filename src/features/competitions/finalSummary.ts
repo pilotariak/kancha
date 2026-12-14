@@ -38,8 +38,11 @@ export interface FinalSummary {
   sets: SummarySet[];
   /** The day of the final; null when Frontis sends none that reads as a date. */
   date: PlainDate | null;
-  /** The semi-final losers, in semi-final order: third place. None without semi-finals. */
-  thirdPlace: SummaryTeam[];
+  /**
+   * The semi-final losers, in semi-final order. No match decides between them, so neither is
+   * third. None without semi-finals.
+   */
+  semiFinalists: SummaryTeam[];
   /** The teams that played: distinct lineups by licence, or clubs for sides without one. */
   teams: number;
   matches: number;
@@ -81,7 +84,7 @@ function teamKey(result: Result, side: Side): string {
 }
 
 /**
- * What a finished competition comes down to: its winners, the final, third place and a few
+ * What a finished competition comes down to: its winners, the final, the semi-finalists and a few
  * facts. Null while a match has no score, and without one final whose score names a winner:
  * pools only, a tied final, or two matches that both read as the final.
  */
@@ -94,7 +97,7 @@ export function finalSummary(results: readonly Result[]): FinalSummary | null {
   if (!score?.winner) return null;
   const won = score.winner;
 
-  const thirdPlace = results
+  const semiFinalists = results
     .filter((r) => parsePhase(r.phase).type === "D")
     .sort((a, b) => parsePhase(a.phase).number - parsePhase(b.phase).number)
     .flatMap((r) => {
@@ -111,7 +114,7 @@ export function finalSummary(results: readonly Result[]): FinalSummary | null {
       won === "A" ? { winners: set.a, runnerUp: set.b } : { winners: set.b, runnerUp: set.a }
     ),
     date: final.dateMatch ? parsePlainDate(final.dateMatch) : null,
-    thirdPlace,
+    semiFinalists,
     teams: teams.size,
     matches,
     days,
@@ -143,6 +146,13 @@ export function factsText(summary: FinalSummary, t: TFunction, locale: string): 
   });
 }
 
+/** The sets in words, the winners' points first: "15 à 11, 12 à 15, 10 à 9". */
+function setsLabel(sets: readonly SummarySet[], t: TFunction): string {
+  return sets
+    .map((set) => t("final_summary.set_a11y", { winners: set.winners, runnerUp: set.runnerUp }))
+    .join(", ");
+}
+
 /** A team in words: "LABROUCHE Jessica et CHAUMEIL Clemence, US BAZAS PELOTE BASQUE". */
 export function teamLabel(team: SummaryTeam, t: TFunction): string {
   const players = team.players.map((player) => player.name);
@@ -162,16 +172,28 @@ export function finalLabel(summary: FinalSummary, t: TFunction, locale: string):
   const date = finalDateText(summary, locale);
   return t("final_summary.final_a11y", {
     round: date ? `${t("rounds.F")}, ${date}` : t("rounds.F"),
-    score: summary.sets
-      .map((set) => t("final_summary.set_a11y", { winners: set.winners, runnerUp: set.runnerUp }))
-      .join(", "),
+    score: setsLabel(summary.sets, t),
     team: teamLabel(summary.runnerUp, t),
   });
 }
 
-/** Third place in one sentence: "Troisième place : MOREL Perrine et MARTIN Alizee, CANCHA…". */
-export function thirdPlaceLabel(summary: FinalSummary, t: TFunction): string {
-  return t("final_summary.third_place_a11y", {
-    teams: summary.thirdPlace.map((team) => teamLabel(team, t)).join("; "),
+/**
+ * The card folded to one line, as a screen reader says its button: "Vainqueurs : LABROUCHE
+ * Jessica et CHAUMEIL Clemence, US BAZAS PELOTE BASQUE, finale gagnée 35 à 20".
+ */
+export function winnersLineLabel(summary: FinalSummary, t: TFunction): string {
+  return t("final_summary.winners_a11y", {
+    winners: teamLabel(summary.winners, t),
+    score: setsLabel(summary.sets, t),
+  });
+}
+
+/**
+ * The losing semi-finalists in one sentence: "Demi-finalistes : MOREL Perrine et MARTIN Alizee,
+ * CANCHA…".
+ */
+export function semiFinalistsLabel(summary: FinalSummary, t: TFunction): string {
+  return t("final_summary.semi_finalists_a11y", {
+    teams: summary.semiFinalists.map((team) => teamLabel(team, t)).join("; "),
   });
 }
