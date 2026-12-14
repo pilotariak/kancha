@@ -1,9 +1,9 @@
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { ChevronRight, Trophy } from "@/components/icons";
+import { ChevronDown, ChevronRight, Trophy } from "@/components/icons";
 import { StatusPill } from "@/components/StatusPill";
 import type { Palette } from "@/constants/colors";
 import {
@@ -12,9 +12,10 @@ import {
   finalLabel,
   type FinalSummary,
   scoreText,
+  semiFinalistsLabel,
   type SummaryPlayer,
   type SummaryTeam,
-  thirdPlaceLabel,
+  winnersLineLabel,
 } from "@/features/competitions/finalSummary";
 import {
   type InteractionState,
@@ -67,26 +68,86 @@ function TeamLines({ team, prefix }: { team: SummaryTeam; prefix?: (name: string
 
 /**
  * What a finished competition comes down to, in place of the progress row: the winners, the
- * final, third place and a few facts. Each part reads as one sentence to screen readers; the
+ * final, the losing semi-finalists and a few facts. Each part reads as one sentence to screen readers; the
  * winners' links stay their own buttons.
+ *
+ * `collapsible` folds it to one line, the winners and the final's score, where the card would
+ * push the content under it off the first screen (the bracket view on a phone). That line is a
+ * button, which opens the whole card; the card's head is then the button that folds it again.
  */
-export function FinalSummaryCard({ summary }: { summary: FinalSummary }) {
+export function FinalSummaryCard(
+  { summary, collapsible = false }: { summary: FinalSummary; collapsible?: boolean },
+) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const interaction = useInteractionStyles();
   const locale = i18n.resolvedLanguage ?? "en";
   const { winners } = summary;
   const date = finalDateText(summary, locale);
+  const [expanded, setExpanded] = useState(false);
+  const folded = collapsible && !expanded;
 
-  return (
-    <View style={styles.card} testID="final-summary">
-      <View style={styles.head}>
-        <View style={styles.trophy} aria-hidden>
-          <Trophy color={colors.amber} size={18} />
+  const trophy = (
+    <View style={styles.trophy} aria-hidden>
+      <Trophy color={colors.amber} size={18} />
+    </View>
+  );
+  const head = collapsible
+    ? (
+      <Pressable
+        onPress={() => setExpanded((open) => !open)}
+        accessibilityRole="button"
+        accessibilityLabel={folded ? winnersLineLabel(summary, t) : t("final_summary.title")}
+        // accessibilityState is dropped on web: aria-expanded carries the state everywhere.
+        aria-expanded={expanded}
+        style={(state: InteractionState) => [
+          styles.head,
+          styles.headButton,
+          folded && styles.headFolded,
+          (state.pressed || state.hovered) && styles.headActive,
+          showsFocusRing(state) && interaction.focusRing,
+        ]}
+        testID="final-summary-toggle"
+      >
+        {trophy}
+        {folded
+          ? (
+            <>
+              <Text style={styles.title} numberOfLines={1} testID="final-summary-line-winners">
+                {winners.name}
+              </Text>
+              <Text style={styles.lineScore} testID="final-summary-line-score">
+                {scoreText(summary.sets)}
+              </Text>
+            </>
+          )
+          : (
+            <>
+              <Text style={styles.title}>{t("final_summary.title")}</Text>
+              <StatusPill label={t("details.finished")} tone="dark" />
+            </>
+          )}
+        <View style={expanded && styles.chevronOpen}>
+          <ChevronDown color={colors.muted} size={18} />
         </View>
+      </Pressable>
+    )
+    : (
+      <View style={styles.head}>
+        {trophy}
         <Text style={styles.title} accessibilityRole="header">{t("final_summary.title")}</Text>
         <StatusPill label={t("details.finished")} tone="dark" />
       </View>
+    );
+
+  if (folded) {
+    return <View style={[styles.card, styles.cardFolded]} testID="final-summary">{head}</View>;
+  }
+
+  return (
+    <View style={styles.card} testID="final-summary">
+      {head}
 
       <View style={styles.section}>
         {winners.players.length > 0
@@ -136,18 +197,18 @@ export function FinalSummaryCard({ summary }: { summary: FinalSummary }) {
         </View>
       </View>
 
-      {summary.thirdPlace.length > 0
+      {summary.semiFinalists.length > 0
         ? (
           <View
             style={[styles.section, styles.sectionLine]}
             accessible
-            accessibilityLabel={thirdPlaceLabel(summary, t)}
+            accessibilityLabel={semiFinalistsLabel(summary, t)}
             role="group"
-            testID="final-summary-third"
+            testID="final-summary-semi-finalists"
           >
             <View style={styles.sectionInner} aria-hidden>
-              <Text style={styles.sectionLabel}>{t("final_summary.third_place")}</Text>
-              {summary.thirdPlace.map((team, i) => <TeamLines key={i} team={team} />)}
+              <Text style={styles.sectionLabel}>{t("final_summary.semi_finalists")}</Text>
+              {summary.semiFinalists.map((team, i) => <TeamLines key={i} team={team} />)}
             </View>
           </View>
         )
@@ -170,6 +231,9 @@ const makeStyles = (c: Palette) =>
       paddingHorizontal: 14,
       paddingVertical: 12,
     },
+    // Folded, the card is its 44px button and little more (48px): every pixel it gives back is
+    // the bracket's.
+    cardFolded: { paddingVertical: 7 },
     head: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
     trophy: {
       width: 32,
@@ -180,6 +244,27 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.amberBg,
     },
     title: { flex: 1, color: c.ink, fontSize: 15, fontWeight: "800", lineHeight: 20 },
+    // The head as a button (`collapsible`): 44px tall for the touch, 8px wider than the head for
+    // the pressed fill, with the margins that keep the card's measures.
+    headButton: {
+      minHeight: 44,
+      marginTop: -6,
+      marginBottom: 4,
+      marginHorizontal: -8,
+      paddingHorizontal: 8,
+      borderRadius: 10,
+    },
+    headFolded: { marginBottom: -6 },
+    headActive: { backgroundColor: c.cream },
+    // Folded: the final's score after the winners, in the final's digits, a size down.
+    lineScore: {
+      color: c.ink,
+      fontSize: 17,
+      fontWeight: "800",
+      lineHeight: 20,
+      fontVariant: ["tabular-nums"],
+    },
+    chevronOpen: { transform: [{ rotate: "180deg" }] },
 
     // Parts of the card, split by hairlines.
     section: { gap: 6, paddingBottom: 12 },

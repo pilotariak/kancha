@@ -72,6 +72,23 @@ export function groupByDay<T extends DatedMatch>(
   );
 }
 
+/** A match of a round listed without its days: the match, and whether it is played today. */
+export interface ListedMatch<T extends DatedMatch = Result> {
+  result: T;
+  today: boolean;
+}
+
+/**
+ * The matches of a round one after the other, for a knockout round: its days hold one match
+ * each, so the list shows them without a day to open. They keep the order of the days, the
+ * matches whose date is to come last.
+ */
+export function listMatches<T extends DatedMatch>(
+  days: readonly MatchDay<T>[],
+): ListedMatch<T>[] {
+  return days.flatMap((day) => day.results.map((result) => ({ result, today: day.today })));
+}
+
 /**
  * The day header: weekday, day and month in full, in `locale`, with a capital as it starts the
  * line ("Dimanche 13 septembre" in French).

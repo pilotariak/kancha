@@ -715,9 +715,14 @@ Toggle:    full width, min height 44px, pill radius, #FFFFFF (white), 1px solid 
 
 ### Cards — Match Day Card
 
-The list view groups each round's matches by match day (`groupByDay` in
-`src/features/competitions/matchDays.ts`): one card per day, in date order, under the round
-divider. Matches without a readable date come last, in a "Date à venir" card.
+The list view groups the matches of a group round (the pools, and phases the parser does not
+know) by match day (`groupByDay` in `src/features/competitions/matchDays.ts`): one card per day,
+in date order, under the round divider. Matches without a readable date come last, in a "Date à
+venir" card. A knockout round has no day cards (see Knockout round below).
+
+The round divider's pill shows the match count after the round's name, except for a round of one
+match (`roundCount`): "FINALE", not "FINALE 1", which reads as the match's number. The bracket's
+round pills follow the same rule.
 
 ```
 Background:   #FFFFFF once one of the day's matches has a score / #FFFDFC while all are to play
@@ -770,9 +775,26 @@ Interaction:  the day header, and the club names (§ Club page). Header pressed:
               the count
 ```
 
+**Knockout round.** In a knockout round (barrages, 16ths to the final), a day holds one match:
+in lcapb 502/136/1573 the four quarter-finals were played on four days. Its matches are listed
+without a day to open (`listMatches`).
+
+```
+Card:         one card per round under the round divider, with the day card's fill, border and
+              radius (Final: 2px red). No header and no chevron: every match is in view
+Matches:      in the order of their days, the matches whose date is to come last; rows, hairlines
+              and grid as in a day card
+Label:        the match's place in its round, then its date in short: "Quart de finale 2 · mar. 3
+              févr." (`matchPhaseLabel`, `formatMatchDate`), "Aujourd'hui" on the day, "Date à
+              venir" without a date. The only match of a round has no number: "Finale · sam. 28
+              févr.", as FFPB's "FINALE" already reads
+Share:        as in a day card
+```
+
 **Current day strip.** Once a day header scrolls under the pinned filters (§ Screen Header,
 collapsed), a strip under them repeats it: the day being read, with the header's text styles and
-its Today pill.
+its Today pill. A knockout round has no day header: the strip names the round once its pill
+scrolls under the filters ("Quarts de finale · 4 parties", "Finale" alone for one match).
 
 ```
 Strip:        36px high, cream, 1px #E5DED6 bottom edge; text inset to the day header's text
@@ -1267,8 +1289,20 @@ Final:       a label line, "FINALE" #7A7A7A 11px weight 700 uppercase +0.6px tra
              score, winners first, one "35–20" per set (#141414 20px weight 800, 22px line,
              tabular-nums), then, 12px to its right, "contre" and the beaten team (#262626 13px
              weight 600, 18px lines) over its club (#7A7A7A 12px)
-Third place: the losers of the semi-finals: a "TROISIÈME PLACE" label as above, then each team,
-             its players (#262626 13px weight 600) over its club. None without semi-finals
+Semi-finalists: the losers of the semi-finals: a "DEMI-FINALISTES" label as above, then each
+             team, its players (#262626 13px weight 600) over its club. None without
+             semi-finals. Not "Troisième place": no match decides between them, and the ranking
+             places them 3rd and 4th. `final_summary.third_place` stays for the day Frontis
+             returns a third-place match
+Folded:      on a phone, in the bracket view (`collapsible`), the card is one line, 48px high, so
+             the bracket starts on the first screen: the Trophy circle, the winners' names (one
+             line, the title's type), the final's score ("15–1  15–5", #141414 17px weight 800,
+             tabular-nums) and a ChevronDown 18px muted. The line is a button, 44px high: it
+             opens the whole card, whose head (Trophy, "Vainqueurs", "Terminé", the chevron
+             turned up) is then the button that folds it again. Pressed and hover: cream fill.
+             Keyboard focus: the red ring. Another specialty or category starts folded. At
+             390 × 844 on lcapb 502/136/1573, two quarter-finals show whole above the tab bar.
+             The list view, and the grid from two columns, keep the whole card
 Facts:       one line, #7A7A7A 12px weight 600, 16px lines, a sentence: the team count, then the
              pool summary of every match ("6 équipes, 18 parties en 7 journées, du 6 septembre
              au 31 octobre")
@@ -1280,12 +1314,15 @@ Grid:        on a phone, where the progress row sits, full width. From three col
 Text:        the score digits sit in their own Text (`finalScore`), so they can take a
              condensed font (#115) on their own
 Screen reader: the title is a header, the winners' pills are buttons named by the player with
-             the "opens the player" hint, then the club. The final and third place each read as
-             one sentence, with the score in words and not with the dash: "Finale, Samedi 31
+             the "opens the player" hint, then the club. The final and the semi-finalists each read
+             as one sentence, with the score in words and not with the dash: "Finale, Samedi 31
              octobre 2026 : gagnée 35 à 20 contre BOUDY Anais et COLAQUY Jennifer (E),
-             PELOTARI CHANTECLER BX LAC", "Troisième place : MOREL Perrine et MARTIN Alizee,
+             PELOTARI CHANTECLER BX LAC", "Demi-finalistes : MOREL Perrine et MARTIN Alizee,
              CANCHA BOIENNE; …". Each sentence is a group with that label, its printed text
-             hidden, so it is not read twice. The facts line reads as printed
+             hidden, so it is not read twice. The facts line reads as printed. Folded, the
+             button reads "Vainqueurs : PUCHEUX Theo, AMIS DE LA PEL.BASQUE-LE HAILLAN, finale
+             gagnée 15 à 1, 15 à 5"; `aria-expanded` gives its state (accessibilityState is
+             dropped on web)
 ```
 
 **Counting teams.** A team is the set of licences of a side, as the ranking matches them (§4
