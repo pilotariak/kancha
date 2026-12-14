@@ -112,6 +112,13 @@ module.exports = {
           },
         },
       ],
+      [
+        // Android 10 (API 29) at least, instead of the Expo SDK 54 default of 24: the
+        // pilotariak.com zone only accepts TLS 1.3, which Android enables by default from API 29.
+        // On an older Android no call to Frontis or pik would get through (#177).
+        "expo-build-properties",
+        { android: { minSdkVersion: 29 } },
+      ],
     ],
     experiments: {
       typedRoutes: true,
