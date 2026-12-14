@@ -6,7 +6,7 @@
 
 ## Overview
 
-**Kancha** is the mobile application for the Pilotariak platform — a Basque pelota competition management system.
+**Kancha** is the mobile application of the Pilotariak platform: Basque pelota results and scores.
 
 ## Documentation
 

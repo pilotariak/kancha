@@ -2,7 +2,7 @@
 
 ## Platform overview
 
-Kancha is the mobile client in the Pilotariak platform — a Basque pelota competition management system. It reads competition data from a federated GraphQL architecture, and slot data from a separate service:
+Kancha is the mobile client of the Pilotariak platform: Basque pelota results and scores. It reads competition data from a federated GraphQL architecture, and slot data from a separate service:
 
 ```
 Kancha (React Native / Expo)

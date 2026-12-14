@@ -1,6 +1,6 @@
 # AGENTS.md — Kancha
 
-**Kancha** is the Pilotariak mobile application for Basque pelota competition management.
+**Kancha** is the Pilotariak mobile application for Basque pelota results and scores.
 Built with React Native, Expo (SDK 54), and TypeScript. Targets iOS, Android, and web.
 
 ## Architecture
