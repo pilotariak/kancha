@@ -9,6 +9,8 @@
     "web": "expo start --web",
     "build:web": "expo export -p web",
     "lint": "expo lint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "jest",
     "test:watch": "jest --watch",
     "pik:types": "openapi-typescript \"${PIK_OPENAPI:-https://raw.githubusercontent.com/pilotariak/pik/68fcf82ed613d710cea75c91f50870043ea0d643/openapi.json}\" --output src/api/pik-openapi.ts"
@@ -74,6 +76,7 @@
     "jest": "^29.7.0",
     "jest-expo": "~54.0.0",
     "openapi-typescript": "7.13.0",
+    "oxfmt": "0.82.0",
     "typescript": "~5.9.2"
   },
   "private": true,
