@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/pilotariak/kancha/compare/v0.10.0...v0.11.0) (2026-12-19)
+
+
+### 🚀 Features
+
+* **venues:** add a venues tab with a map of pelota courts ([#193](https://github.com/pilotariak/kancha/issues/193)) ([f5986dc](https://github.com/pilotariak/kancha/commit/f5986dc3ff25c3ba400c4ce244b4a6d312b04938)), closes [#189](https://github.com/pilotariak/kancha/issues/189)
+
 ## [0.10.0](https://github.com/pilotariak/kancha/compare/v0.9.0...v0.10.0) (2026-12-14)
 
 
