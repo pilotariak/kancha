@@ -95,6 +95,22 @@ module.exports = {
         "expo-secure-store",
         { faceIDPermission: false },
       ],
+      // MapLibre Native for the Venues map (#189): its plugin adds the iOS and Android SDKs.
+      // Expo Go lacks them, so the app shows the venues as a list there (AGENTS.md).
+      "@maplibre/maplibre-react-native",
+      [
+        // "Près de moi" on the Venues tab (#189): the app asks for the position only when the
+        // user taps it, in the foreground, once. No "always" usage strings, which the plugin adds
+        // unless they are false, and no background location. One usage string in English and
+        // French, as the app declares no iOS localizations.
+        "expo-location",
+        {
+          locationWhenInUsePermission:
+            "Kancha uses your location to sort pelota venues by distance, only when you tap “Near me”. / Kancha utilise votre position pour trier les lieux de pelote par distance, seulement quand vous touchez « Près de moi ».",
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+        },
+      ],
       [
         // The native splash is the launch screen's redFill (DESIGN.md), light
         // and dark, so start-up shows no cream flash before the red launch screen.

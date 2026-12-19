@@ -50,6 +50,13 @@ export default function TabLayout() {
           androidSrc={androidTabIcon("sword-cross")}
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="venues">
+        <Label>{t("tabs.venues")}</Label>
+        <Icon
+          sf={{ default: "mappin.circle", selected: "mappin.circle.fill" }}
+          androidSrc={androidTabIcon("map-marker-outline")}
+        />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Label>{t("tabs.about")}</Label>
         <Icon

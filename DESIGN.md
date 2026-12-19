@@ -1038,8 +1038,8 @@ Expo Router tabs. iOS and Android use native tabs (`NativeTabs` from
 `expo-router/unstable-native-tabs`, flagged unstable in SDK 54) in `src/app/(tabs)/_layout.tsx`;
 web uses React Navigation's JS tabs in `src/app/(tabs)/_layout.web.tsx`, which Expo Router picks
 over it on web only. Native tabs show only the routes that have a Trigger, so `index` and `slot`
-are no tabs there; web hides them with `href: null`. Competitions is the first tab: a launch on
-`/` lands on it.
+are no tabs there; web hides them with `href: null`. The tabs, in order: Competitions, Score,
+Venues (Lieux), About. Competitions is the first tab: a launch on `/` lands on it.
 
 iOS: the system tab bar, Liquid Glass on iOS 26.
 
@@ -1047,7 +1047,7 @@ iOS: the system tab bar, Liquid Glass on iOS 26.
 Active tint:   red (tintColor), the only color set: a background, blur or label color would
                replace the system glass
 Icons:         SF Symbols, outline at rest and filled when selected: trophy, sportscourt,
-               info.circle (each with .fill)
+               mappin.circle, info.circle (each with .fill)
 Label:         the system's
 Minimize:      the bar shrinks while a screen scrolls down (iOS 26, minimizeBehavior)
 ```
@@ -1064,7 +1064,8 @@ Ripple:        the ripple token (rippleColor). Without it, react-native-screens 
                itemRippleColor from the Material 3 theme, which does not define it: no ripple
 Label:         12px, weight 700
 Icons:         Material Design Icons rendered to images by VectorIcon: trophy-outline,
-               sword-cross, information-outline (`src/components/android-tab-icon.android.tsx`).
+               sword-cross, map-marker-outline, information-outline
+               (`src/components/android-tab-icon.android.tsx`).
                Native tabs take an image or a drawable, not the Lucide SVG components. A
                drawable is an Android resource, which this managed project could only add
                through a config plugin; the images need none
@@ -1081,6 +1082,7 @@ Border top:    1px solid #E9E0D6
 Active tint:   #C8102E
 Inactive tint: #B8B1AA
 Label:         12px, weight 700, paddingBottom 8px
+Icons:         Lucide Trophy, Swords, MapPin and Info
 ```
 
 From there, web shows a navigation rail on the left instead:
@@ -1200,6 +1202,14 @@ Wrap:      `wrap` prop: the chips flow onto several lines inside the gutter, wit
 Bleed:     `bleed="start"`: the row bleeds over the left gutter only and ends where the control
            after it starts, the fade at that end. No screen uses it
 ```
+
+**Several on.** Given a list as `value`, `FilterChips` turns any number of chips on, as the
+Venues filters do (§ Venues — map and list): `onChange` gets the chip pressed, and the screen
+turns it on or off. The chips look the same (resting, selected, pressed, hover and focus as
+above). Each one is a checkbox (`role="checkbox"`, `aria-checked`) in a group named by
+`accessibilityLabel` ("Filtres"), instead of a radio in a radio group. On web, Space toggles it
+through `selectOnSpace`: react-native-web presses a Pressable on Space only when its role is
+button. The row scrolls to the first chip on, where a single choice scrolls to the chosen one.
 
 ### Segmented Control
 
@@ -1904,6 +1914,210 @@ files, else downloads it. Closing the sheet without sharing is not an error.
 On web, html2canvas copies the app's stylesheet with the server-rendered rules last, which then
 override the classes created in the browser. The card therefore uses plain style objects, which
 react-native-web writes inline, never `StyleSheet.create`.
+
+### Venues — map and list
+
+The Venues tab (`/venues`, `src/app/(tabs)/venues/index.tsx`) shows the pelota venues of France
+from the census of sports facilities (§ Venues data), on a map first and as a list on request.
+The screen makes no request for the venues: they ship with the app. The map tiles come from
+OpenFreeMap (§ Venue maps).
+
+```
+Header:       the red band. Eyebrow "Où jouer", title "Lieux". On the list, the subtitle "Les
+              lieux de pelote de France, d'après le recensement des équipements sportifs."; on
+              the map, the compact band without subtitle, as the map takes the height the
+              controls leave
+Search:       the player search's field (white, 16px radius, 1px line border, 52px high, red
+              edge on focus), with a Search icon and "Ville, code postal ou nom du lieu". Each
+              word typed must start a word of the venue's name, town or postcode, ignoring
+              accents and case: "cestas" finds the two venues of Cestas, "64" every postcode
+              that starts with 64. On the map, 400 ms after the typing stops, the camera fits
+              the venues found (48px margins, zoom 13 at most, 600 ms), or goes back to France
+              once the search is cleared. The filters alone leave the camera where it is
+View row:     the Segmented Control "Carte / Liste" (Map and List icons when each segment is
+              124px wide or more) and, at its right, Near me. Without a map (Expo Go, no
+              WebGL), the control is gone and the list shows
+Near me:      a white pill button, 44px high, with a LocateFixed icon: "Près de moi". The app
+              asks for the position on this tap and at no other time (expo-location, foreground,
+              once). While it waits, at most 20 s, the button shows a spinner and "Recherche de
+              votre position…", with aria-busy: it is never disabled, as a disabled button
+              loses its keyboard focus on web. On the list, the venues then sort nearest first,
+              and the button reads "Trier par ville" (RotateCcw) to go back to the town order.
+              On the map, the camera flies to the user (zoom 10, 800 ms), who shows as a white
+              disc ringed in ink, and the button always locates again. If the user refuses or
+              the position cannot be found, a line shows under the row (#262626 13px weight
+              600, polite live region). The position stays in memory and is never stored
+Filters:      one row of chips with several on (§ Filter Chip, Several on), scrolling sideways
+              with the cream fade: the six types Trinquet, Mur à gauche, Place libre, Mixte,
+              Jaï-alaï, Salle, then Couvert, Accès libre, Accessible. The types add up:
+              Trinquet and Mur à gauche show both kinds. The other filters narrow. A venue
+              matches when one of its courts meets every filter on, so a venue with a covered
+              trinquet and an open place libre is no result for Place libre with Couvert
+Count:        "1043 lieux" on the map; on the list "1043 lieux · triés par ville", or "· les
+              plus proches d'abord" once located. #6E6E6E (placeholder) 13px weight 700, polite
+              live region. Once a filter or a search is on, "Effacer les filtres" sits at its
+              right: red 13px weight 700, underlined on hover
+Map:          under the controls, the rest of the screen, edge to edge (§ Venue maps). It opens on
+              metropolitan France, or on the last search or Near me made from the list. Built again
+              for the other theme, it stays where the user left it. Venues gather into red discs
+              with their count, sized by it; apart, each venue is a red dot ringed in white. A disc
+              pressed zooms in until it splits; a dot pressed turns ink and larger, and opens the
+              summary; the bare map pressed closes it. On web, MapLibre's zoom buttons sit top
+              right, their labels translated. For screen readers the map is one image, "Carte des
+              lieux. La vue Liste donne les mêmes lieux.": they read the venues in the list
+Summary:      a card over the foot of the map, 12px from its sides, above the map's credits (40px
+              from the foot), which stay in sight (§ Venue maps, Credits). White, 16px radius, 1px
+              line border, the shadow token at 0 6px 16px. It holds the row's pictogram, name, place
+              (with the distance once located) and counts, then "Voir le lieu ›" (red 13px weight
+              700). The card is a CardLink to the venue page; a 44px round button with an X,
+              "Fermer", closes it. Back from the venue page, the summary is still open
+Map source:   while no summary shows, top left of the map, at most 78% of its width: "Lieux :
+              Data ES, ministère des Sports (Licence Ouverte 2.0), 18 décembre 2026." #262626
+              11px weight 600 on card, 8px radius. Top left, as the foot holds the credits, and
+              the top right the zoom buttons on web. A label, not a control: presses go through
+              it to the map (pointerEvents none)
+Rows:         the list: one card per venue: white, 16px radius, 1px line border, 14px padding,
+              10px apart. It holds a 24px pictogram column, the name (#141414 15px weight 700),
+              "33610 Cestas · 1,5 km" (placeholder 12px weight 600), the counts "2 trinquets · 1
+              fronton place libre" (#262626 13px weight 600) and a ChevronRight. The pictogram
+              shows the venue's main type: the type with the most courts, or the first one on
+              a tie. The column stays empty for Mixte, Jaï-alaï and Salle, which have no
+              drawing. Each card is a CardLink to the venue page, one button for screen
+              readers, labelled with its three lines
+Distance:     metres below 1 km, rounded to 10 m. One decimal below 10 km, whole km above. The
+              decimal separator comes from the locale's strings (venues.decimal_separator), not
+              Intl, which has no Basque
+Footer:       the list only: the "Un lieu manque ?" card (card fill, 1px line border, 16px
+              radius). It says the census has gaps and that a venue's owner declares it on the
+              Data ES site. The white pill "Site Data ES", with ExternalLink, opens that site.
+              Under the card, the source line (placeholder 12px weight 500): "Source :
+              Recensement des équipements sportifs, ministère des Sports, Licence Ouverte 2.0,
+              mis à jour le 18 décembre 2026."
+States:       a spinner while the data loads. The error box with Réessayer (§ Error State).
+              "Aucun lieu ne correspond à votre recherche." (§ Empty State), on the list
+No map:       if the map cannot start on web (no WebGL), the screen shows the list, with "La
+              carte ne peut pas s'afficher sur cet appareil : les lieux restent en liste." under
+              the view row
+Web:          the controls and the list take the text column (§ Columns), 712px at most; the
+              map, the full width beside the rail
+```
+
+| Pair                                      | Light  | Dark (Ikurriña) |
+| ----------------------------------------- | ------ | --------------- |
+| Count and source (placeholder) on cream   | 4.65:1 | 7.50:1          |
+| Selected chip label (cream) on ink        | 16.8:1 | 17.3:1          |
+| Map source, native credits (text) on card | 14.9:1 | 13.2:1          |
+| Summary place (placeholder) on white      | 5.10:1 | 6.08:1          |
+| "Voir le lieu" (red) on white             | 5.88:1 | 4.70:1          |
+| Group count (white) on redFill            | 5.88:1 | 6.76:1          |
+
+**No speciality filter.** The issue asked for one, but it would filter on almost nothing. Data ES
+has one pelota activity value, "Cesta punta/Mains nues/Pala/Chistera (grande/joko
+garbi)/Paleta/Xare/Frontenis/Pala corta/Rebot". It names every speciality at once, on 1107
+records, and most Trinquet, Mur à gauche and fronton records name no activity at all. The court
+type says what can be played there, so the filters are the type, Couvert, Accès libre and
+Accessible.
+
+**Unknown is not zero.** Data ES writes 0, an empty value or false where a fact is unknown. The
+data keeps only the facts above 0 or true. The page shows the facts it has and never "0 place" or
+"Non": Éclairage appears only when the court is lit.
+
+### Venue page
+
+`/venues/venue?id=<inst_numero>` (`src/app/(tabs)/venues/venue.tsx`), pushed from a row or
+from the map's summary.
+
+```
+Header:       the red band. Back link, the counts as eyebrow ("2 TRINQUETS"), the venue's name,
+              and "33520 Bruges" as subtitle. A spinner while the data loads
+Map:          at the top of the address card, 180px high and clipped by its corners: the venue
+              as a red dot ringed in white, zoom 15. Every gesture is off, so it never takes a
+              scroll of the page; the credits stay pressable. On web they show in full for 5
+              s, then fold to their (i) button, as open they cover half the map (§ Venue
+              maps, Credits). Hidden from screen readers: the address says where the venue
+              is. Without a map (Expo Go, no WebGL), the card starts with
+              the address
+Address:      a white card (20px radius, 1px line border; the text 20px from its edges). MapPin
+              (muted), the street (#141414 15px weight 700) over "33520 Bruges" (placeholder 14px
+              weight 600), then "Itinéraire": a red pill (redFill, 48px high, white Navigation icon
+              and 15px weight 800 label, redDark when pressed or hovered, the red focus ring). iOS
+              opens Plans (maps.apple.com/?daddr=) and Android Google Maps
+              (google.com/maps/dir/?api=1&destination=), both through Linking.openURL. Web renders a
+              real <a target="_blank" rel="noopener"> to Google Maps, so the browser can open it in
+              a new tab (`directionsUrl`, `src/features/venues/directions.ts`)
+Courts:       one Grouped List per court (§ Grouped List), titled with its type and numbered when
+              the venue has several of that type ("Trinquet 1", "Trinquet 2"). Each row has a
+              label (#6E6E6E 14px weight 600) and a value (#141414 15px weight 700): Couverture
+              (Intérieur, Couvert, Plein air), Dimensions ("29 × 9 m"), Sol, Tribune ("100
+              places"), Mise en service ("1995", "1975–1984", "avant 1945", "2005 ou après"),
+              Éclairage (Oui), Accès (Libre, sans réservation). A court with none of these facts
+              reads "Non renseigné"
+Sur place:    "4 vestiaires", "Douches", "Buvette", one row each, or "Non renseigné"
+Accessibilité: "Mobilité réduite" and "Handicap sensoriel", each with the places Data ES lists
+              ("aire de jeu, vestiaires, sanitaires"), or "Non renseigné"
+Source:       the source line, as on the list
+Not found:    an unknown id shows the empty state "Ce lieu n'est pas dans la liste."
+```
+
+Court names stay French in every language ("Trinquet", "Mur à gauche", "Place libre"), as on the
+score screen. Measured on Yo Sport, Bruges (I330750005): one venue, "2 trinquets", two numbered
+groups without dimensions, as Data ES gives none.
+
+### Venues data
+
+`src/data/venues.json` is generated, never edited: `make venues` (`bun hack/gen-venues.ts`)
+downloads Data ES (`equipements.sports.gouv.fr`, Licence Ouverte 2.0). It writes 1043 venues and
+1215 courts (18 December 2026), one venue per line to stay under the 500 KB pre-commit limit.
+The selection rules are pure functions in `src/features/venues/records.ts`, with their tests:
+
+```
+Courts:       the "Mur et fronton" family without "Mur de tennis": Trinquet, Mur à gauche,
+              Fronton place libre, Mur ou fronton mixte, Jaï-Laï. Plus the records whose activity
+              names a pelota speciality, but only among two hall types (Salle multisports,
+              Salles polyvalentes): a school city-stade naming pelota is left out
+Kept:         records with coordinates and not out of service (inst_hs_bool)
+Venue:        the courts of one installation (inst_numero), named by inst_nom in mixed case
+              (displayClubName)
+```
+
+`useVenues` (`src/hooks/use-venues.ts`) imports the file in its own web chunk (about 350 KB),
+and nothing else reads it: when Frontis serves venues (frontis#110), only that hook changes.
+
+### Venue maps
+
+`src/components/venue-map/` draws the Venues map and the venue page's map with MapLibre:
+`@maplibre/maplibre-react-native` 11.5.2 on iOS and Android (`index.tsx`), `maplibre-gl` 5.24.2
+on web (`index.web.tsx`). The layers, sources and camera views are pure, tested functions of
+`src/features/venues/map.ts`, shared by both.
+
+```
+Basemap:      OpenFreeMap (openfreemap.org): the "positron" style on the light theme, "dark" on
+              the Ikurriña theme. No key, no account, no view limit and no cookies (read on 18
+              December 2026). Its labels use the Noto Sans faces it serves (Regular, Bold,
+              Italic): the group counts are Noto Sans Bold 13px
+Credits:      the OSMF attribution guidelines want them in sight without a touch. They may
+              fold only on a dismiss, on the first touch of the map, or after five seconds
+              (read on 18 December 2026). Nothing covers them. Web: MapLibre's control,
+              "OpenFreeMap © OpenMapTiles Data from OpenStreetMap", with its links. On a
+              narrow map it shows in full until the first drag, then as an (i) button; the
+              venue page's map, never touched, folds it after 5 s. Native: MapLibre Native
+              shows only its (i) button, foot right, which keeps the links. A line says the
+              credit at the foot left, in place of MapLibre's logo (logo off): "© OpenMapTiles ·
+              données © OpenStreetMap" (venues.map_attribution), #262626 10px weight 600 on
+              card, 6px radius, 8px from the edges. On iOS both sit above the tab bar, which
+              the map runs under (attributionPosition, bottomInset)
+Markers:      circle layers, not images: a group, redFill with a 2px white ring, 15 to 29px
+              radius by its count (10, 50, 200); a venue, redFill radius 7 with a 2px white
+              ring; the chosen venue, ink radius 10 with a 3px white ring; the user, white
+              radius 7 with a 4px ink ring. Groups form up to zoom 11, 50px apart
+Gestures:     pan and zoom; no rotation or tilt, so north stays up and no compass shows
+Native:       the map needs a development build: Expo Go has not its native code, so there
+              the module is never loaded (isRunningInExpoGo) and the screen shows the list
+Web:          maplibre-gl loads in its own chunk (about 1 MB), from an effect, so the static
+              export never runs it. Version 5, not 6: 6 is ESM only and finds its worker from
+              import.meta.url, which Metro does not serve; 5 is a UMD build with the worker
+              inline. Its stylesheet is imported once (maplibre-gl/dist/maplibre-gl.css)
+```
 
 ### Error State
 

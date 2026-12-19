@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@maplibre/maplibre-react-native": "11.5.2",
     "@nkzw/create-context-hook": "^1.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@stardazed/streams-text-encoding": "^1.0.2",
@@ -54,6 +55,7 @@
     "expo-web-browser": "~15.0.10",
     "i18next": "^24.2.3",
     "lucide-react-native": "^0.475.0",
+    "maplibre-gl": "5.24.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-i18next": "^15.5.1",
@@ -70,6 +72,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@expo/ngrok": "^4.1.0",
+    "@types/geojson": "^7946.0.16",
     "@types/jest": "^29.5.0",
     "@types/react": "~19.1.10",
     "eslint": "^9.31.0",
