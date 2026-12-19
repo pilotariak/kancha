@@ -17,6 +17,8 @@ export const SCREEN_TITLE_KEYS: Readonly<Record<string, string>> = {
   score: "score.tab",
   match: "score.tab",
   profile: "tabs.about",
+  venues: "venues.title",
+  "venues/venue": "venues.detail_title",
   slot: "tabs.slot",
   "slot/new": "tabs.slot",
   "slot/members": "slot.members_screen.eyebrow",

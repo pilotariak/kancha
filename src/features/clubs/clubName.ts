@@ -76,7 +76,10 @@ function formatDotted(token: string, first: boolean): string {
 
 /** A word between spaces, hyphens kept: "SAINT-PAUL" is "Saint-Paul", "ST-P." is "St-P.". */
 function formatToken(token: string, first: boolean): string {
-  return token.split("-").map((part, i) => formatDotted(part, first && i === 0)).join("-");
+  return token
+    .split("-")
+    .map((part, i) => formatDotted(part, first && i === 0))
+    .join("-");
 }
 
 /**
@@ -91,6 +94,11 @@ export function displayClubName(name: string): string {
     .trim()
     .replace(ARTICLE_AFTER_HYPHEN, " - ")
     .split(/\s+-\s+/)
-    .map((segment) => segment.split(/\s+/).map((token, i) => formatToken(token, i === 0)).join(" "))
+    .map((segment) =>
+      segment
+        .split(/\s+/)
+        .map((token, i) => formatToken(token, i === 0))
+        .join(" "),
+    )
     .join(DASH);
 }

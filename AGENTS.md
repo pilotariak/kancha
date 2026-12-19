@@ -26,6 +26,8 @@ kancha/
 | `zustand`                             | Client-side state management |
 | `react-i18next` + `expo-localization` | i18n (en, fr)                |
 | `lucide-react-native`                 | Icon set                     |
+| `@maplibre/maplibre-react-native`     | Venues map on iOS, Android   |
+| `maplibre-gl`                         | Venues map on web            |
 
 Data comes from **Frontis** (GraphQL gateway at `https://frontis-gateway.pilotariak.com/graphql`).
 
@@ -56,6 +58,32 @@ PIK_OPENAPI=<path or URL of openapi.json> bun run pik:types   # from another con
 To try the slots against a local pik, run it from its clone (`make migrate-local`, then `make dev`) and
 point `EXPO_PUBLIC_PIK_URL` at `http://localhost:8787` (`http://10.0.2.2:8787` from the Android
 emulator). Never create test slots on `https://pik.pilotariak.com`: it holds real players' data.
+
+Venue data (the Lieux tab) comes from **Data ES**, the census of sports facilities of the French
+ministry of Sports (`https://equipements.sports.gouv.fr`, Licence Ouverte 2.0), not from Frontis:
+
+- `src/data/venues.json` is generated, never edited by hand: one venue per line, to stay under
+  the 500 KB limit of the pre-commit hooks, and left out of `oxfmt`. It holds its generation
+  date, shown in the app's source line. Regenerate it when the census changes:
+
+```bash
+make venues                # bun hack/gen-venues.ts: downloads Data ES, writes the JSON
+```
+
+- `hack/gen-venues.ts` only downloads and writes: the selection rules (which records are pelota
+  courts, grouping by installation, names, unknown values) are the tested pure functions of
+  `src/features/venues/records.ts`. Change a rule there, with its test, then regenerate.
+- `src/hooks/use-venues.ts` is the only reader of the file. When Frontis serves venues
+  (pilotariak/frontis#110), replace that hook and drop the JSON and the generator.
+- The map (`src/components/venue-map/`) is MapLibre with OpenFreeMap tiles (no key):
+  `@maplibre/maplibre-react-native` on iOS and Android, `maplibre-gl` on web. Keep `maplibre-gl`
+  on 5.x: 6 is ESM only and loads its worker from `import.meta.url`, which Metro does not serve.
+  The native map needs a development build (`make build-ios`, `make build-android`, or
+  `make eas-build-ios PROFILE=development`): Expo Go lacks its native code and shows the list
+  only.
+- Near me asks for the position on a tap (`expo-location`). On the web build,
+  `public/_headers` must keep `geolocation=(self)` in `Permissions-Policy` on every path: the app
+  navigates on the client, so the first page loaded sets the policy for all of them.
 
 ## Dev Setup
 

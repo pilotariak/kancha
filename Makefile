@@ -72,6 +72,14 @@ tokens-export: ## Export DESIGN.md tokens to tokens.json (W3C DTCG interchange)
 	@echo -e "$(OK)$(OK_COLOR) wrote tokens.json$(NO_COLOR)"
 
 
+##@ Data
+
+.PHONY: venues
+venues: ## Regenerate src/data/venues.json (Venues tab) from Data ES
+	@echo -e "$(INFO)$(INFO_COLOR)[Venues] Generating src/data/venues.json from Data ES$(NO_COLOR)"
+	bun hack/gen-venues.ts
+
+
 ##@ Mobile / Dev
 
 .PHONY: deps

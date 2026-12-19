@@ -21,6 +21,7 @@
     "bun.lock",
     "package-lock.json",
     "src/api/pik-openapi.ts",
+    "src/data/venues.json",
     "CHANGELOG.md"
   ]
 }

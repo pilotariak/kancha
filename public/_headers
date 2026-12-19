@@ -21,13 +21,17 @@
 # and the profile screen loads league logos from third-party hosts. A policy
 # could not be checked on Pages before a deploy.
 #
-# Permissions-Policy denies the powerful features: the web app uses none of
-# them (expo-location and expo-image-picker are dependencies, but unused).
+# Permissions-Policy denies the powerful features the web app does not use
+# (expo-image-picker is a dependency, but unused). Geolocation is allowed to
+# the site itself only: "Près de moi" on the Venues tab asks for the position
+# on a tap. It must be allowed on every path, not /venues alone: the app
+# navigates on the client, so the policy of the first page loaded applies to
+# all the others.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=(), usb=()
 
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable

@@ -20,13 +20,17 @@ export { default as LayoutList } from "lucide-react-native/dist/cjs/icons/layout
 export { default as LifeBuoy } from "lucide-react-native/dist/cjs/icons/life-buoy";
 export { default as Link } from "lucide-react-native/dist/cjs/icons/link";
 export { default as ListOrdered } from "lucide-react-native/dist/cjs/icons/list-ordered";
+export { default as LocateFixed } from "lucide-react-native/dist/cjs/icons/locate-fixed";
+export { default as List } from "lucide-react-native/dist/cjs/icons/list";
 export { default as Lock } from "lucide-react-native/dist/cjs/icons/lock";
 export { default as LockOpen } from "lucide-react-native/dist/cjs/icons/lock-open";
+export { default as Map } from "lucide-react-native/dist/cjs/icons/map";
 export { default as MapPin } from "lucide-react-native/dist/cjs/icons/map-pin";
 export { default as Megaphone } from "lucide-react-native/dist/cjs/icons/megaphone";
 export { default as Minus } from "lucide-react-native/dist/cjs/icons/minus";
 export { default as Monitor } from "lucide-react-native/dist/cjs/icons/monitor";
 export { default as Moon } from "lucide-react-native/dist/cjs/icons/moon";
+export { default as Navigation } from "lucide-react-native/dist/cjs/icons/navigation";
 export { default as Network } from "lucide-react-native/dist/cjs/icons/network";
 export { default as Plus } from "lucide-react-native/dist/cjs/icons/plus";
 export { default as RefreshCw } from "lucide-react-native/dist/cjs/icons/refresh-cw";

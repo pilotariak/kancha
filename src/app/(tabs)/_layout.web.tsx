@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Info, Swords, Trophy } from "@/components/icons";
+import { Info, MapPin, Swords, Trophy } from "@/components/icons";
 import { KanchaLogo } from "@/components/KanchaLogo";
 import { RAIL_WIDTH } from "@/features/layout/breakpoints";
 import { useWebLayout } from "@/hooks/use-layout";
@@ -89,6 +89,13 @@ export default function TabLayout() {
         options={{
           title: t("score.tab"),
           tabBarIcon: ({ color, size }) => <Swords color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="venues"
+        options={{
+          title: t("tabs.venues"),
+          tabBarIcon: ({ color, size }) => <MapPin color={color} size={size} />,
         }}
       />
       <Tabs.Screen

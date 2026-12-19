@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { selectOnSpace } from "@/components/SegmentedControl";
 import type { Palette } from "@/constants/colors";
 import {
   type InteractionState,
@@ -12,7 +13,11 @@ import { useTheme, useThemedStyles } from "@/hooks/use-theme";
 
 interface FilterChipsProps {
   options: readonly { id: string; name: string }[];
-  value?: string;
+  /**
+   * The chosen option, one of a few: the chips are radios. A list makes them checkboxes, any
+   * number of them on: `onChange` then gets the chip pressed, to turn it on or off.
+   */
+  value?: string | readonly string[];
   onChange: (id: string) => void;
   /** Names the group for screen readers. */
   accessibilityLabel: string;
@@ -29,9 +34,9 @@ interface FilterChipsProps {
 const GUTTER = 20;
 
 /**
- * One choice among short names, as a row of chips. The row bleeds over the
- * screen gutter and scrolls sideways; a cream fade on the right edge shows
- * that more chips follow. With `wrap`, the chips flow onto several lines.
+ * One choice among short names, as a row of chips, or several with a list as `value`. The row
+ * bleeds over the screen gutter and scrolls sideways; a cream fade on the right edge shows that
+ * more chips follow. With `wrap`, the chips flow onto several lines.
  */
 export function FilterChips(props: FilterChipsProps) {
   // A new set of chips mounts a new row: it resets the scroll state, and on web
@@ -58,6 +63,10 @@ function ChipRow({
   const [offset, setOffset] = useState(0);
   const hasMore = contentWidth - frameWidth - offset > 1;
   const endPadding = bleed === "both" ? GUTTER : 0;
+  const multiple = typeof value === "object";
+  const isSelected = (id: string) => (multiple ? value.includes(id) : id === value);
+  // The chip the row scrolls to: the chosen one, or the first one on.
+  const revealed = multiple ? options.find((option) => value.includes(option.id))?.id : value;
 
   // Bring a selected chip that starts off screen into view, once the chip and the frame have
   // both reported their layouts, in either order.
@@ -72,7 +81,7 @@ function ChipRow({
   }
 
   const chips = options.map((option) => {
-    const selected = option.id === value;
+    const selected = isSelected(option.id);
     return (
       <Pressable
         key={option.id}
@@ -88,13 +97,15 @@ function ChipRow({
           wrap
             ? undefined
             : (e) => {
-                if (!selected) return;
+                if (option.id !== revealed) return;
                 selectedLayout.current = e.nativeEvent.layout;
                 reveal();
               }
         }
+        // react-native-web presses a Pressable on Space for the button role only.
+        {...(multiple ? selectOnSpace(() => onChange(option.id)) : {})}
         hitSlop={{ top: 5, bottom: 5 }}
-        accessibilityRole="radio"
+        accessibilityRole={multiple ? "checkbox" : "radio"}
         aria-checked={selected}
         accessibilityLabel={option.name}
         testID={testID ? `${testID}-${option.id}` : undefined}
@@ -110,7 +121,7 @@ function ChipRow({
     return (
       <View
         style={styles.wrapRow}
-        accessibilityRole="radiogroup"
+        {...groupRole(multiple)}
         accessibilityLabel={accessibilityLabel}
         testID={testID}
       >
@@ -146,7 +157,7 @@ function ChipRow({
         onContentSizeChange={(width) => setContentWidth(width)}
         onScroll={(e) => setOffset(e.nativeEvent.contentOffset.x)}
         scrollEventThrottle={16}
-        accessibilityRole="radiogroup"
+        {...groupRole(multiple)}
         accessibilityLabel={accessibilityLabel}
         testID={testID}
       >
@@ -165,6 +176,10 @@ function ChipRow({
     </View>
   );
 }
+
+/** Radios go in a radio group; checkboxes in a plain group, named by its label. */
+const groupRole = (multiple: boolean) =>
+  multiple ? { role: "group" as const } : { accessibilityRole: "radiogroup" as const };
 
 const RING_ROOM = 4;
 
